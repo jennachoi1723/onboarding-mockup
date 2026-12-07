@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가상기업의 AI 인사팀</title>
+<style>
+:root{--k:#151515;--r:#d7262b;--o:#d7262b;--line:#f0c8c9;--mut:#6d6862}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:var(--k);font-size:14px;line-height:1.5}
+header{background:#151515;color:#fff;padding:12px 16px;border-bottom:4px solid var(--r)}
+header b{font-size:17px}header small{color:#bbb;display:block;margin-bottom:8px}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:8px;padding:7px 12px;background:var(--r);color:#fff}
+button:disabled{background:#bbb;cursor:default}
+button.sub{background:#fff;color:var(--k);border-color:var(--line);font-size:12px;padding:5px 9px}
+button.sub.on,nav button.on{background:var(--r);color:#fff;border-color:var(--r);font-weight:700}
+nav,.row,.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav button{background:#151515;color:#fff;border:1px solid #fff}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select{border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0;background:#fff}
+main{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:12px}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
+.side{position:sticky;top:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:4px}
+.side h3{font-size:11px;color:var(--mut);margin:8px 6px 2px;font-weight:600}
+.side button{background:#fff;color:var(--k);border:1px solid transparent;text-align:left;width:100%;display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.side button.on{background:var(--r);color:#fff;font-weight:700}
+.side b{background:#d7262b;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.pane{display:grid;gap:12px;min-width:0}
+.pane>.cols{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:6px}.side h3{display:none}.side button{width:auto;white-space:nowrap}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+h2{font-size:15px;margin-bottom:8px}
+.mut{color:var(--mut);font-size:12px}
+.bar{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.bar div{height:100%;background:var(--o)}
+.box{border-left:4px solid var(--o);background:#fdecec;padding:10px;border-radius:6px;margin-top:8px}
+.ok{border-color:#d7262b;background:#fdecec}
+.person{display:block;width:100%;text-align:left;background:#fff;color:var(--k);border-color:var(--line);margin-top:6px}
+.person.on{border:2px solid var(--o)}
+.row>.grow{flex:1;min-width:120px}
+label.t{display:flex;gap:8px;padding:3px 0}
+label.f{display:block;margin-bottom:8px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 10px}
+.msg{background:#fdecec;border-radius:10px;padding:8px 10px;margin-top:6px}
+.msg.me{background:#151515;color:#fff;margin-left:15%}
+#log{max-height:240px;overflow-y:auto;margin-bottom:8px}
+.big{font-size:24px;font-weight:800}h2{border-left:4px solid #151515;padding-left:8px}
+header label{display:flex;gap:8px;align-items:center;margin-bottom:8px}header select{width:auto;color:#151515}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 2px;text-align:center}th:first-child,td:first-child{text-align:left}
+[hidden]{display:none!important}
+body.large{font-size:17px}body.large .mut,body.large button.sub,body.large table{font-size:15px}
+body.contrast{--mut:#222;--line:#555;--r:#a30f14}body.contrast .card{border-width:2px}
+.wide{grid-column:1/-1}
+.stack{display:grid;gap:12px;min-width:0;align-content:start}
+.mailwrap{position:relative;flex:1;min-width:150px}.name{background:none;color:var(--k);padding:2px 0;border:0;text-decoration:underline dotted;font-weight:700;text-align:left}
+.pop{display:none;position:absolute;left:0;top:100%;z-index:6;background:#151515;color:#fff;border-radius:8px;padding:8px 10px;width:max-content;max-width:min(280px,80vw);overflow-wrap:anywhere}
+.mailwrap:hover .pop,.mailwrap:focus-within .pop,.mailwrap.open .pop{display:block}
+.askline{margin-top:6px;font-size:12px;background:#fdecec;border-radius:6px;padding:5px 8px}
+.cat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.cat b{width:56px;font-size:12px}
+.info{background:#fdecec;border-radius:10px;padding:10px;margin-top:8px}
+.hello{background:#fdecec;color:#a30f14;border:1px solid #f6c9ca;border-radius:12px;padding:16px}.hello b{display:block;font-size:22px}
+#chat{border:1px solid #f6c9ca;padding:0;overflow:hidden;box-shadow:0 3px 10px #d7262b1a}
+#chat h2{word-break:keep-all;background:#fdecec;color:#a30f14;font-size:18px;padding:14px;margin:0}
+#chat .body{padding:14px}#chat .msg{font-size:15px;background:#fdecec}#chat .msg.me{background:#fdecec;color:#a30f14}
+#chat .chips button{font-size:13px;color:#a30f14;border:1px solid #f6c9ca;background:#fdecec;border-radius:20px;padding:7px 12px}
+#chat form input{border:1px solid #d7262b;padding:12px;font-size:16px}#chat form button{padding:12px 18px;font-weight:700;background:#d7262b}
+.contact{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.contact .nums{font-size:13px;font-variant-numeric:tabular-nums}
+optgroup{font-weight:700}
+
+dialog.doc{border-color:var(--k);white-space:pre-line;max-height:80vh;overflow:auto;overflow-wrap:anywhere}
+textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;margin:4px 0 8px;background:#fff;color:#151515}
+.qalert{background:#fdecec;border:2px solid var(--o);border-radius:12px;padding:14px;overflow-wrap:anywhere}
+.risk{background:#fdecec;border:2px solid var(--r);border-radius:12px;padding:14px;overflow-wrap:anywhere}.risk h2{color:#a30f14}
+.mail{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px;white-space:pre-line}
+summary{cursor:pointer;font-weight:700;margin-top:6px}
+dialog{margin:auto;width:min(360px,calc(100% - 32px));border:3px solid var(--r);border-radius:14px;padding:18px}dialog::backdrop{background:#0008}
+.tile.has{position:relative;cursor:pointer}.tile.has:hover,.tile.has:focus{outline:2px solid var(--k)}
+.tip{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:#151515;color:#fff;border-radius:8px;padding:8px;box-shadow:0 4px 12px #0004}
+.tile.has:hover .tip,.tile.has:focus .tip{display:block}.tile .tip span{display:block;font-size:13px}
+.weekgroup{display:flex;justify-content:space-between;font-weight:700;border-bottom:2px solid var(--k);padding-bottom:3px;margin-top:14px}
+.person{border-left-width:6px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.files{margin:2px 0 10px 24px;font-size:12px}
+.upload{display:inline-block;position:relative;cursor:pointer;border:1px dashed var(--r);border-radius:8px;padding:5px 10px;font-weight:700}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}.upload:focus-within{outline:2px solid var(--o)}
+.file{display:flex;gap:8px;align-items:center;margin-top:6px}.file img{width:44px;height:44px;object-fit:cover;border-radius:6px}.file a{flex:1;min-width:0;color:var(--k)}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;min-width:0}legend{padding:0 4px;font-weight:700;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.tile{background:#fdecec;border-radius:10px;padding:10px 6px;text-align:center}.tile b{display:block;font-size:24px}.tile span{font-size:12px}
+.tile.warn{background:#fdecec;box-shadow:inset 0 0 0 2px var(--o)}
+.donut{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut b{background:#fff;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+.flex{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.flex>.grow{flex:1;min-width:150px}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.wk{font-size:11px;text-align:center}.wk i{display:block;height:10px;border-radius:5px;margin-bottom:3px}
+.wk.now{font-weight:700;text-decoration:underline}
+.badge{display:inline-block;border-radius:20px;padding:3px 9px;margin:3px 3px 0 0;font-size:12px;background:#eee}.badge.yes{background:#f6c9ca;color:#a30f14}
+.group{font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin:8px 0 4px}
+.choice{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 10px}
+#chat #log{min-height:120px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tbw{overflow-x:auto;margin:8px 0}
+table.st{min-width:560px}table.st th{background:#151515;color:#fff;font-size:12px;white-space:nowrap;padding:8px 6px}table.st td{padding:8px 6px;vertical-align:middle}
+table.st tr.sel td{background:#fdecec}table.st tbody tr{cursor:pointer}table.st tbody tr:hover td{background:#fdecec}
+table.st td:first-child,table.st th:first-child{text-align:left}
+.bdg{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;white-space:nowrap;background:#eee;color:#444}
+.bdg.g{background:#fdecec;color:#a30f14}.bdg.o{background:#fdecec;color:#a30f14}.bdg.m{background:#ececec;color:#666}.bdg.r{background:#fdecec;color:#d7262b}.bdg.b{background:#fdecec;color:#a30f14}
+.cell{display:inline-block;min-width:38px;border-radius:6px;padding:2px 4px;font-size:12px;background:#fdecec;color:#666}
+.cell.full{background:#fdecec;color:#a30f14;font-weight:700}.cell.part{background:#fdecec;color:#a30f14}.cell.now{outline:2px solid var(--o)}
+.mini{display:flex;align-items:center;gap:6px;min-width:90px}.mini .bar{flex:1;margin:0;min-width:40px}
+.todo td{vertical-align:top}.todo .nm{font-weight:700;white-space:nowrap}
+.todo .who{display:flex;flex-wrap:wrap;gap:4px}.todo .who span{background:#fdecec;border-radius:6px;padding:2px 7px;font-size:12px}
+.todo .ct{font-size:20px;font-weight:800}.todo .ct.zero{color:#d7262b}.todo .ct.hot{color:#d7262b}
+.wkb{display:grid;gap:8px;margin-top:10px}
+.wk4{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}.wk4.open{border-color:var(--o)}
+.wkh{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;width:100%;background:#fff;color:var(--k);border:0;border-radius:0;text-align:left;padding:10px 12px}
+.wkh.on{background:#fdecec}.wkn{font-weight:800}.wkt{font-size:12px;color:var(--mut);min-width:0}.wkc{grid-column:2/4;font-size:12px;color:var(--mut)}
+.tk{padding:10px 12px;border-top:1px solid var(--line)}.tk.dn b{color:#6d6862;text-decoration:line-through}
+.tk .files{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+label.up2{display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1.5px dashed #d7262b;color:#a30f14;background:#fdecec;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700}
+label.up2:hover,label.up2:focus-within{background:#fdecec;border-style:solid}
+label.up2 input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.tk .file{display:flex;align-items:center;gap:6px;background:#fdecec;border-radius:8px;padding:4px 8px;font-size:12px;max-width:100%}.tk .file img{width:28px;height:28px;object-fit:cover;border-radius:4px}
+.focusq{outline:3px solid var(--r);background:#fff5f5}
+.f select,.f input,.f textarea{margin-top:2px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.who>span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 9px;font-size:12px}
+.sub{padding:7px 0;border-top:1px solid var(--line);font-size:13px}.sub.has{font-weight:700}.sub .files{margin:4px 0 0;font-weight:400}
+.calhead{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.calhead b{font-size:16px;min-width:110px;text-align:center}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.dow{text-align:center;font-size:11px;font-weight:700;background:#151515;color:#fff;padding:4px 0;border-radius:4px}.dow.sun{background:var(--r)}
+.day{min-height:62px;border:1px solid var(--line);border-radius:6px;padding:2px;display:flex;flex-direction:column;gap:2px;min-width:0;background:#fff}
+.day.empty{border-color:transparent;background:none}.day.today{border:2px solid var(--r)}.day .dn{font-size:11px;color:var(--mut)}
+.evt{background:var(--r);color:#fff;border:0;border-radius:4px;padding:1px 3px;font-size:10px;line-height:1.3;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
+.evt.on{background:#151515}
+.sublist{display:grid;gap:6px;margin:8px 0}.sublist button.person{margin:0}
+.box p.mut{white-space:pre-line}
+</style>
+</head>
+<body>
+<header>
+  <b>가상기업의 AI 인사팀</b>
+  <small>목업 · 모든 이름·숫자·규정은 가상 데이터입니다</small>
+  <label>보는 역할 (시연)<select id="role"><option>관리자</option><option>대표</option><option>신입</option></select></label>
+  <nav id="tabs"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props||{});e.append(...kids.filter(k=>k!=null));return e}
+const btn=(text,onclick,className)=>el('button',{type:'button',textContent:text,onclick,className:className||''});
+const p=(text,c)=>el('p',{textContent:text,className:c||''});
+const card=(title,...kids)=>el('section',{className:'card'},el('h2',{textContent:title}),...kids);
+
+const WEEK=[
+ {name:'세팅',boss:'신입 등록, 커리큘럼 검토',adapt:['필요한 계정과 도구에 접속할 수 있다','근무 규칙과 첫 주 할 일을 알고 있다','질문할 사람을 알고 있다']},
+ {name:'도구 익히기',boss:'막힌 도구 지원, 질문 답변',adapt:['업무 도구를 혼자 사용할 수 있다','업무 처리 절차를 이해하고 있다','모르는 것을 편하게 묻는다']},
+ {name:'실무 시작',boss:'중간 피드백, 알림 조치',adapt:['실무에 필요한 자료를 찾을 수 있다','결과물의 평가 기준을 알고 있다','피드백을 편하게 요청한다']},
+ {name:'마무리',boss:'남은 알림 처리, 완료 확인',adapt:['도구로 업무를 끝까지 처리할 수 있다','다음 달 목표를 알고 있다','어려움을 먼저 공유할 수 있다']}
+];
+const SOFT=[['필요한 계정과 도구에 들어가는 게 편했나요?','근무 규칙과 첫 주 할 일이 이해됐나요?','궁금한 걸 물어볼 사람이 떠오르나요?'],['업무 도구를 혼자 써 보는 게 편했나요?','업무 처리 순서가 이해됐나요?','모르는 걸 편하게 물어볼 수 있었나요?'],['실무에 필요한 자료를 어렵지 않게 찾았나요?','결과물을 어떤 기준으로 보는지 알겠나요?','피드백을 편하게 요청할 수 있었나요?'],['도구로 업무를 끝까지 해낼 만했나요?','다음 달 목표가 어느 정도 그려지나요?','어려운 점을 먼저 말해도 괜찮겠다 싶나요?']];
+const FACES=['😣','😕','😐','🙂','😄'];
+const GROUPS=['시스템·도구','업무 기준','소통·질문'];
+const TIP={'시스템·도구':'막히는 도구를 30분 시연','업무 기준':'업무 기준과 예시를 함께 확인','소통·질문':'질문받는 시간과 담당자를 정해 안내'};
+// 직무별 4주: [요구 역량, [교육, 완료 조건], [교육, 완료 조건]]
+const JOBS={
+ 마케터:[['회사·고객 이해',['회사·서비스 소개 교육','서비스를 3문장으로 설명'],['마케팅 계정 세팅','필요한 계정에 모두 접속']],
+   ['시장 분석 기초',['고객·경쟁사 분석','경쟁사 3곳 비교표 작성'],['광고·분석 도구 실습','지난주 지표를 직접 조회']],
+   ['콘텐츠 제작',['콘텐츠 작성','초안 1건을 피드백 후 수정'],['캠페인 운영 절차','게시 전 점검 항목 확인']],
+   ['성과 보고',['캠페인 성과 보고','지표와 개선안 1개를 보고'],['온보딩 회고','다음 달 목표 1개 합의']]],
+ 개발자:[['개발 환경 이해',['서비스 구조 교육','주요 구성 요소를 설명'],['개발 환경 설정','로컬에서 서비스 실행']],
+   ['코드 파악',['코드 저장소·규칙 교육','변경 요청 1건 생성'],['작은 버그 수정','리뷰를 거쳐 1건 반영']],
+   ['기능 개발',['기능 설계','작업 범위를 문서 1쪽으로 정리'],['기능 구현·테스트','테스트를 포함해 리뷰 요청']],
+   ['배포·운영',['기능 배포','절차에 따라 1건 배포'],['온보딩 회고','다음 달 목표 1개 합의']]],
+ 영업:[['제품·고객 이해',['제품 소개 교육','제품을 3문장으로 설명'],['영업 계정 세팅','고객 관리 도구에 접속']],
+   ['고객 분석',['주요 고객 파악','고객 유형 3개 정리'],['고객 기록 방법','상담 기록 1건 입력']],
+   ['미팅 실습',['고객 미팅 동행','미팅 요약 1건 작성'],['제안 작성','초안 1건을 피드백 후 수정']],
+   ['독립 수행',['제안서 발표','제안서 1건을 발표'],['온보딩 회고','다음 달 목표 1개 합의']]]
+};
+const co={tool:'슬랙, 노션',pay:'매월 25일에 지급돼요.',leave:'입사 1년 미만은 1개월 개근 시 1일이 생겨요.',work:'평일 10시~19시, 지각·휴가는 슬랙으로 알려 주세요.',benefit:'',meet:'격주 1회',risk:'2',messenger:'슬랙',linked:false,sender:'정우진'};
+const LAST_START='2027-01-04';
+const late=start=>start>LAST_START;
+const use=x=>{x.used[iso(today)]=true};
+const DAY=864e5, iso=d=>d.toISOString().slice(0,10);
+let today=new Date('2027-01-11'), view='admin', sel=0, tab=2, uid=0, role='관리자', editing=null, notice='';
+const PERMS=[['alerts','적응 알림 보기·조치'],['edit','커리큘럼 수정'],['answer','질문 답변'],['confirm','완료 확인']];
+const perm={대표:{alerts:true,edit:true,answer:true,confirm:true}};
+const can=k=>role==='관리자'||!!(perm[role]&&perm[role][k]);
+const VIEWS={관리자:['admin','boss','new','manual'],대표:['boss','manual'],신입:['new','manual']};
+const NAMES={admin:'관리자 설정',boss:'대표 화면',new:'신입 화면',manual:'운영 매뉴얼'};
+const faq={}, inbox=[];
+
+const STAFF=[['대표','정우진','대표','101'],['마케팅팀','정다은','팀장','201'],['마케팅팀','문서준','매니저','202'],['개발팀','한지훈','팀장','301'],['개발팀','배유나','매니저','302'],['영업팀','오세린','팀장','401'],['경영지원팀','윤가람','매니저','501']]
+  .map(([dept,name,title,ext])=>({dept,name,title,office:'070-0000-0'+ext,mobile:'010-0000-0'+ext,email:'staff'+ext+'@example.com'}));
+const DEPTS=[...new Set(STAFF.map(m=>m.dept))].filter(d=>d!=='대표');
+function person(name,job,start,skill){
+  const tasks=[];
+  JOBS[job].forEach(([,...items],week)=>{
+    items.forEach(([t,cond])=>tasks.push({id:uid++,week,t,cond,done:false,files:[]}));
+    if(week===2)tasks.push({id:uid++,week,t:'요구 역량 연습: '+skill,cond:'결과물 1건을 관리자와 확인',done:false,files:[]});
+  });
+  return {name,job,start,skill,email:'',used:{},spent:{},dept:'',type:'정규직',mentor:'',active:true,surveys:{},alerts:[],log:[],confirmed:null,tasks};
+}
+const people=[person('김하늘','마케터','2026-12-28','성과 데이터 해석'),person('이도윤','개발자','2027-01-04','코드 리뷰 반영'),person('박서연','영업','2026-12-21','고객 요구 정리')];
+[['마케팅팀','정규직','정다은'],['개발팀','계약직','한지훈'],['영업팀','인턴','오세린']].forEach(([dept,type,mentor],i)=>Object.assign(people[i],{dept,type,mentor}));
+['haneul.kim','doyun.lee','seoyeon.park'].forEach((id,i)=>people[i].email=id+'@example.com');
+people[0].tasks.slice(0,4).forEach(t=>t.done=true);people[0].surveys={0:true,1:true};
+people[0].alerts=[{week:2,area:'시스템·도구',state:'새 알림',kind:'적응',cause:'"업무 도구를 혼자 사용할 수 있다" 항목이 어려움'}];
+people[1].tasks[0].done=true;
+people[2].tasks.slice(0,8).forEach(t=>t.done=true);people[2].surveys={0:true,1:true,2:true};
+
+// 입사일 기준 주차 (0 = 입사 전, 5 이상 = 4주 경과)
+const weekOf=x=>Math.max(0,Math.floor((today-new Date(x.start))/(7*DAY))+1);
+const weekLabel=x=>{const w=weekOf(x);return w<1?'입사 예정':w>4?'4주 경과':w+'주차 · '+WEEK[w-1].name};
+function stat(x){
+  const done=x.tasks.filter(t=>t.done).length, pct=x.tasks.length?Math.floor(done/x.tasks.length*100):0;
+  const surveys=Object.keys(x.surveys).length, open=x.alerts.filter(a=>a.state!=='조치 완료').length;
+  const checks=[['4주차 도달',weekOf(x)>=4,weekLabel(x)],['과제 80% 이상',pct>=80,pct+'%'],['설문 3회 이상',surveys>=3,surveys+'/4회'],['미조치 알림 0건',open===0,open+'건']];
+  return {pct,surveys,open,checks,ready:checks.every(c=>c[1])};
+}
+const bar=pct=>{const f=el('div');f.style.width=pct+'%';return el('div',{className:'bar'},f)};
+
+function weekTabs(x){
+  return el('div',{className:'chips'},...WEEK.map((w,i)=>btn((i+1)+'주차'+(weekOf(x)===i+1?' (현재)':''),()=>{tab=i;render()},'sub'+(tab===i?' on':''))));
+}
+function select(i){sel=i;tab=Math.min(3,Math.max(0,weekOf(people[i])-1))}
+
+const profile=(x,brief)=>card('🪪 '+x.name+' 근로자 정보',
+  ...[['직무',x.job],['부서',x.dept],['담당 관리자(사수)',x.mentor],['입사일',x.start],...(brief?[]:[['고용형태',x.type],['요구 역량',x.skill]])].map(([k,v])=>p(k+': '+(v||'미입력'))));
+
+function donut(pct,label){
+  const d=el('div',{className:'donut'},el('b',{textContent:pct+'%'}));
+  d.style.background='conic-gradient(var(--o) '+pct*3.6+'deg,#f6c9ca 0)';d.setAttribute('role','img');d.setAttribute('aria-label',label+' '+pct+'%');return d;
+}
+const COLORS=['#d7262b','#7a0b0f','#ee8a8d','#a30f14','#f3b3b5','#b8484c','#5c070a','#e05a5e'];
+const colorOf=x=>COLORS[people.indexOf(x)%COLORS.length];
+function nameTile(label,list){
+  const names=list.length?list.map(q=>q.name+' ('+q.job+')'):['해당 인원 없음'];
+  const t=tile(label,list.length);t.classList.add('has');t.tabIndex=0;
+  t.setAttribute('aria-label',label+' '+list.length+'명: '+names.join(', '));
+  const tip=el('div',{className:'tip'},...names.map(n=>el('span',{textContent:n})));tip.setAttribute('role','tooltip');t.append(tip);return t;
+}
+function weekStrip(x,color='var(--o)'){
+  return el('div',{className:'weeks'},...WEEK.map((w,i)=>{
+    const list=x.tasks.filter(t=>t.week===i), n=list.filter(t=>t.done).length, pct=list.length?n/list.length*100:0;
+    const fill=el('i');fill.style.background='linear-gradient(90deg,'+color+' '+pct+'%,#f6c9ca '+pct+'%)';
+    return el('div',{className:'wk'+(weekOf(x)===i+1?' now':'')},fill,(i+1)+'주차 '+n+'/'+list.length);
+  }));
+}
+const tile=(label,value,warn)=>el('div',{className:'tile'+(warn?' warn':'')},el('b',{textContent:value}),el('span',{textContent:label}));
+
+const UPLOAD={'콘텐츠 작성':'콘텐츠 초안','고객·경쟁사 분석':'경쟁사 비교표','캠페인 성과 보고':'성과 보고서','코드 저장소·규칙 교육':'변경 요청 화면','기능 설계':'설계 문서','고객 미팅 동행':'미팅 요약','제안 작성':'제안서 초안','제안서 발표':'발표 제안서','주요 고객 파악':'고객 유형 정리표','온보딩 회고':'회고 문서'};
+const uploadName=t=>t.t.startsWith('요구 역량 연습')?'연습 결과물':UPLOAD[t.t]||'관련 자료';
+function fileList(t,removable){
+  return t.files.map(f=>el('div',{className:'file'},f.image?el('img',{src:f.url,alt:''}):el('span',{textContent:'📄'}),
+    el('a',{href:f.url,download:f.name,textContent:f.name}),
+    removable?btn('삭제',()=>{URL.revokeObjectURL(f.url);t.files.splice(t.files.indexOf(f),1);render()},'sub'):null));
+}
+function uploader(t,locked){
+  const input=el('input',{type:'file',multiple:true,accept:'.png,.jpg,.jpeg,.gif,.webp,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.hwp,.hwpx,.txt',
+    onchange:()=>{[...input.files].forEach(f=>t.files.push({name:f.name,image:/^image\/(png|jpe?g|gif|webp)$/.test(f.type),url:URL.createObjectURL(f)}));render()}});
+  input.setAttribute('aria-label',t.t+' 자료 업로드');
+  return el('div',{className:'files'},locked?null:el('label',{className:'up2'},'⬆️ '+uploadName(t)+' 올리기',input),...fileList(t,!locked));
+}
+
+function weekBlocks(x,now){
+  return el('div',{className:'wkb'},...WEEK.map((w,i)=>{
+    const list=x.tasks.filter(t=>t.week===i),n=list.filter(t=>t.done).length,left=list.length-n;
+    const locked=!!x.confirmed||i+1>now;
+    const state=i+1>now?'예정':list.length&&!left?'완료':'진행 중';
+    const open=i===tab;
+    const head=el('button',{className:'wkh'+(open?' on':''),onclick:()=>{tab=i;render()}},
+      el('span',{className:'wkn',textContent:(i+1)+'주차'}),el('span',{className:'wkt',textContent:w.name+' · 요구 역량 '+JOBS[x.job][i][0]}),
+      el('span',{className:'bdg '+(state==='완료'?'g':state==='예정'?'m':'o'),textContent:state}),
+      el('span',{className:'wkc',textContent:(left?'남은 과제 '+left+'개':'과제 모두 완료')+' · '+n+'/'+list.length+' 완료'}));
+    const box=el('div',{className:'wk4'+(open?' open':'')},head);
+    if(open){
+      list.forEach(t=>{
+        const c=el('input',{type:'checkbox',checked:t.done,disabled:locked,onchange:()=>{t.done=c.checked;use(x);render()}});
+        box.append(el('div',{className:'tk'+(t.done?' dn':'')},el('label',{className:'t'},c,el('span',null,el('b',{textContent:t.t}),t.cond?el('div',{className:'mut',textContent:'완료 조건: '+t.cond}):null)),uploader(t,locked)));
+      });
+      if(i+1>now)box.append(el('div',{className:'tk'},p('아직 시작 전인 주차예요. 미리 보기만 가능해요.','mut')));
+    }
+    return box;
+  }));
+}
+const tipOf=a=>TIP[a.area]||'해당 교육 일정을 잡고 함께 연습';
+const sent=[], drafts={}, opened={};
+let recipient='신입 본인';
+const atRisk=()=>people.map(q=>({q,open:q.alerts.filter(a=>a.state!=='조치 완료')})).filter(r=>r.open.length);
+const NAVOF={inboxcard:'ask',riskcard:'alerts',composer:'compose'};
+let focusQ=null;
+function goTo(id){
+  if(NAVOF[id]&&view==='boss'&&navSel.boss!==NAVOF[id]){navSel.boss=NAVOF[id];render()}
+  const t=document.getElementById(id);if(t)t.scrollIntoView({block:'start'});
+}
+function goRisk(q){select(people.indexOf(q));render();goTo('composer')}
+
+const letter=(body,intro='문의 주신 내용 관련하여 하기와 같이 답변 드립니다.')=>'안녕하세요, '+co.sender+'입니다.\n'+intro+'\n\n'+body+'\n\n감사합니다.';
+function message(x,open,to){
+  const items=open.map((a,i)=>(i+1)+') '+a.week+'주차 · '+(a.kind==='교육'?'교육 미이수':a.area)+'\n - 원인: '+a.cause+(a.cond?'\n - 완료 조건: '+a.cond:'')+'\n - 지원 방법: '+tipOf(a)).join('\n');
+  return to==='신입 본인'
+    ?letter(items+'\n\n30분 정도 함께 이야기하고 싶어요. 가능한 시간을 답장해 주세요.')
+    :letter(x.name+'님('+x.job+') 확인 항목\n'+items+'\n\n이번 주 안에 면담 일정을 잡고 결과를 알려 주세요. 지원 목적으로만 확인해 주세요.',x.name+'님 온보딩 지원 관련하여 하기와 같이 안내 드립니다.');
+}
+function senderField(){
+  const input=el('input',{value:co.sender,onchange:()=>{co.sender=input.value.trim()||co.sender;render()}});
+  return el('label',{className:'f'},'보내는 사람 이름',input);
+}
+function composer(x){
+  const open=x.alerts.filter(a=>a.state!=='조치 완료'), history=sent.filter(m=>m.who===x);
+  const kids=[];
+  if(open.length){
+    const to=recipient==='담당 관리자'&&!x.mentor?'신입 본인':recipient;
+    const key=people.indexOf(x)+to+co.sender+open.map(a=>a.week+a.cause).join();
+    const box=el('textarea',{rows:14,value:drafts[key]??message(x,open,to),oninput:()=>drafts[key]=box.value});box.setAttribute('aria-label','메신저 안내 내용');
+    const choose=(label,options,value,onchange)=>{const sel_=el('select',{onchange:e=>{onchange(e.target.value);render()}},...options.map(o=>el('option',{textContent:o,selected:o===value})));return el('label',{className:'f'},label,sel_)};
+    const send=btn(co.messenger+'(으)로 발송',()=>{
+      const text=box.value.trim();if(!text)return;
+      sent.unshift({who:x,to,name:to==='신입 본인'?x.name:x.mentor,text,date:iso(today),channel:co.messenger});
+      open.forEach(a=>{if(a.state==='새 알림')a.state='안내 발송'});delete drafts[key];render();
+    });
+    send.disabled=!co.linked;
+    kids.push(p('위험 원인 '+open.length+'건을 바탕으로 만든 초안이에요. 고친 뒤 보내세요.','mut'),senderField(),
+      choose('받는 사람',x.mentor?['신입 본인','담당 관리자']:['신입 본인'],to,v=>recipient=v),
+      choose('사내 메신저',['슬랙','카카오워크','네이버웍스','Teams'],co.messenger,v=>{co.messenger=v;co.linked=false}),
+      box,el('div',{className:'chips'},btn(co.linked?'✓ '+co.messenger+' 연동됨 (시연)':co.messenger+' 연동하기',()=>{co.linked=!co.linked;render()},'sub'+(co.linked?' on':'')),send),
+      p('시연용 연동이라 실제 메신저로는 전송되지 않아요.','mut'));
+  }else kids.push(p('안내할 위험 알림이 없어요.','mut'));
+  history.forEach(m=>kids.push(el('div',{className:'mail',textContent:'✓ 발송 기록(시연) · '+m.date+' · '+m.channel+' → '+m.name+' ('+m.to+')\n\n'+m.text})));
+  const c=card('💬 '+x.name+' 메신저 안내',...kids);c.id='composer';c.classList.add('wide');return c;
+}
+
+// FAQ 예상 답변 초안
+const NEED='[확인 필요';
+const greet=body=>letter(body);
+const FAQS=[
+  ['연차는 언제 생기나요?',/연차|휴가/,()=>co.leave+' 신청은 신입 화면의 「연차 신청」이나 슬랙 #휴가 채널에 사용 전날까지 올려 주세요.'],
+  ['급여일은 언제인가요?',/급여|월급/,()=>co.pay],
+  ['근무시간과 지각 알림은 어떻게 하나요?',/근무시간|출근|근태|지각/,()=>co.work],
+  ['법인카드는 어떻게 쓰나요?',/법인카드|경비|영수증/,()=>'업무 목적으로만 사용하고, 사용 후 3영업일 안에 신입 화면의 「경비·영수증」에서 영수증을 올려 주세요.'],
+  ['재택근무가 가능한가요?',/재택|원격/,()=>'재택근무는 주 2회까지 가능해요. 전날 슬랙으로 팀에 알려 주세요.'],
+  ['아파서 못 나가면 어떻게 하나요?',/병가|아파|아프/,()=>'먼저 담당 관리자에게 알려 주세요. 병가는 유급이고, 증빙은 복귀 후에 제출해도 돼요.'],
+  ['재직증명서는 어디서 받나요?',/증명서/,()=>'경영지원팀에 용도를 알려 요청해 주세요. 발급에는 보통 1영업일이 걸려요.'],
+  ['업무 장비는 어떻게 신청하나요?',/장비|노트북|모니터/,()=>'슬랙 #IT-도움 채널에 필요한 장비와 사유를 남겨 주세요.'],
+  ['수습 기간과 복리후생이 궁금해요.',/수습|복지|복리/,()=>co.benefit||'수습 기간은 3개월이고 급여는 100% 지급돼요. 복리후생은 신입 화면의 「규정 및 복리후생 안내」에서 확인할 수 있어요.']
+].map(([q,re,body])=>({q,re,body,draft:()=>greet(body()),text:null,approved:false}));
+const FAQ_CATS=[['근무·휴가',[0,2,4,5]],['급여·복리후생',[1,8]],['비용·장비',[3,7]],['증명서·행정',[6]]];
+let faqCat=0;
+const faqText=f=>f.text??f.draft();
+const approvedFor=q=>{const f=FAQS.find(f=>f.approved&&f.re.test(q));return f?f.text:null};
+const draftFor=q=>{const f=FAQS.find(f=>f.re.test(q));return f?faqText(f):greet('문의 주신 내용은 '+NEED+': 회사 기준]이에요.')};
+function faqCard(){
+  const c=card('📚 FAQ 예상 답변 초안',p('내용을 확인해 승인하면 도우미가 바로 답해요. "확인 필요"가 남아 있으면 승인할 수 없어요.','mut'),
+    el('div',{className:'chips'},...FAQ_CATS.map(([name,ids],n)=>btn(name+' '+ids.length,()=>{faqCat=n;render()},'sub'+(n===faqCat?' on':'')))),
+    senderField(),
+    ...FAQ_CATS[faqCat][1].map(i=>{
+      const f=FAQS[i];
+      const box=el('textarea',{rows:3,value:faqText(f)}), msg=p('','mut');box.setAttribute('aria-label',f.q+' 답변');
+      box.oninput=()=>{f.text=box.value;f.approved=false;msg.textContent='수정했어요. 다시 승인해 주세요.'};
+      const d=el('details',{open:!!opened[i],ontoggle:()=>opened[i]=d.open},el('summary',{textContent:(f.approved?'✅ ':'📝 ')+f.q+(f.approved?' (반영됨)':' (초안)')}),box,
+        btn('승인하고 도우미에 반영',()=>{const v=box.value.trim();if(!v||v.includes(NEED)){msg.textContent='"확인 필요" 부분을 회사 기준으로 바꿔 주세요.';return}f.text=v;f.approved=true;render()},'sub'),
+        btn(people[sel].name+'님에게 '+co.messenger+'(으)로 발송',()=>{
+          const v=box.value.trim(), x=people[sel];
+          if(!v||v.includes(NEED)){msg.textContent='"확인 필요" 부분을 회사 기준으로 바꿔 주세요.';return}
+          if(!co.linked){msg.textContent='먼저 FAQ 아래의 "연동하기"를 눌러 주세요.';return}
+          f.text=v;sent.unshift({who:x,to:'신입 본인',name:x.name,text:v,q:f.q,date:iso(today),channel:co.messenger,faq:true});
+          opened[i]=true;render();
+        },'sub'),
+        ...sent.filter(m=>m.faq&&m.q===f.q).map(m=>p('✓ 발송 기록(시연) · '+m.date+' · '+m.name,'mut')),msg);
+      return d;
+    }),
+    el('div',{className:'chips'},p('받는 사람: '+people[sel].name+' (위 신입 목록에서 변경)','mut'),btn(co.linked?'✓ '+co.messenger+' 연동됨 (시연)':co.messenger+' 연동하기',()=>{co.linked=!co.linked;render()},'sub'+(co.linked?' on':''))),
+    p('연차 등 법정 사항은 사업장 규모에 따라 다를 수 있으니 승인 전에 확인하세요.','mut'));
+  c.classList.add('wide');return c;
+}
+
+function questionBanner(){
+  if(!can('answer')||!inbox.length)return null;
+  const box=el('section',{className:'qalert wide'},el('h2',{textContent:'📩 답변을 기다리는 문의 '+inbox.length+'건'}),
+    ...inbox.map(q=>el('div',{className:'row'},el('span',{className:'grow',textContent:q.from.map(f=>f.name).join(', ')+': '+q.text}),btn('지금 답변하기',()=>{focusQ=q.text;navSel.boss='ask';render();goTo('inboxcard')}))));
+  box.setAttribute('role','alert');return box;
+}
+function riskBanner(){
+  const list=atRisk();
+  if(!can('alerts')||!list.length)return null;
+  const box=el('section',{className:'risk'},el('h2',{textContent:'⚠️ 적응 위험 인원 '+list.length+'명'}),
+    ...list.map(({q,open})=>el('div',{className:'row'},el('span',{className:'grow',textContent:q.name+' · '+q.job+' · 미조치 '+open.length+'건 ('+open.map(a=>a.area).join(', ')+')'}),btn(q.name+' 안내 작성',()=>goRisk(q),'sub'))));
+  box.setAttribute('role','alert');return box;
+}
+function noticePopup(){
+  if(view!=='boss'||$('dialog'))return;
+  const asks=can('answer')?inbox.filter(q=>!q.seen):[];
+  const risks=can('alerts')?atRisk().filter(r=>r.open.some(a=>a.state==='새 알림'&&!a.seen)):[];
+  if(!asks.length&&!risks.length)return;
+  asks.forEach(q=>q.seen=true);risks.forEach(r=>r.open.forEach(a=>a.seen=true));
+  const d=el('dialog'), close=()=>{d.close();d.remove()};
+  d.append(el('h2',{textContent:'🔔 새 알림'}),
+    ...asks.map(q=>p('📩 새 문의 · '+q.from.map(f=>f.name).join(', ')+': '+q.text)),
+    ...risks.map(r=>p('⚠️ 적응 위험 · '+r.q.name+' · 미조치 '+r.open.length+'건')),
+    el('div',{className:'chips'},btn(asks.length?'문의 답변하기':'안내 작성하기',()=>{close();if(asks.length)goTo('inboxcard');else goRisk(risks[0].q)}),btn('닫기',close,'sub')));
+  d.oncancel=()=>d.remove();d.setAttribute('aria-label','새 알림');
+  document.body.append(d);d.showModal();
+}
+
+const ask=t=>'[회사 확인 필요: '+t+']';
+const DOCS=[
+  ['🎁 복리후생 안내',()=>'[가상 예시] 우리 회사 복리후생\n\n· 유연근무: 코어타임 11~16시, 나머지 시간은 자율 출퇴근\n· 재택근무: 주 2회까지, 전날 슬랙에 알려 주세요\n· 월 복지포인트 10만 원: 운동, 문화생활, 자기계발에 사용\n· 도서·교육비 연 100만 원: 강의, 컨퍼런스, 책 구입\n· 식대 월 20만 원과 사무실 간식 바\n· 리프레시 휴가: 근속 1년마다 유급 3일\n· 생일 반차, 건강검진 지원, 마음 건강 상담 월 1회\n· 노트북·모니터 등 업무 장비 지급\n\n신청 방법: 노션 「복지 신청」 양식에 작성, 매월 말일까지 접수해요.'],
+  ['💳 법인카드 사용법',()=>'[가상 예시] 법인카드 사용법\n\n발급: 입사 2주 뒤 팀장 승인 후 경영지원팀에서 전달해요.\n\n쓸 수 있는 곳\n· 업무 관련 식대 (팀 식사 1인 3만 원 이내)\n· 업무용 교통비, 택시는 야근·외근 시\n· 업무용 소프트웨어 구독 (사전 승인 필수)\n\n쓸 수 없는 곳\n· 개인 용도, 상품권, 주류 단독 결제\n\n증빙: 사용 후 3영업일 안에 슬랙 #경비 채널에 영수증 사진과 사용 목적을 올려요.\n분실 시: 카드사 앱에서 바로 사용 정지하고 경영지원팀에 알려요.'],
+  ['📋 근무·휴가 규정',()=>'[가상 예시] 근무·휴가 규정\n\n근무: 주 40시간, 코어타임 11~16시 (지각·조퇴는 슬랙으로 공유)\n연차: 입사 1년 미만은 1개월 개근 시 1일이 생겨요.\n반차(4시간)와 반반차(2시간)도 쓸 수 있어요.\n병가·경조휴가: 유급, 증빙은 사후에 제출해도 돼요.\n\n신청 방법: 슬랙 #휴가 채널 또는 노션 신청서, 사용 전날까지 작성해요.'],
+  ['💰 급여 안내',()=>'[가상 예시] 급여 안내\n\n· 지급일: 매월 25일 (휴일이면 직전 영업일)\n· 수습 3개월도 급여 100% 지급\n· 식대 20만 원은 비과세로 함께 지급\n· 급여명세서: 지급일에 이메일과 노션 개인 페이지로 전달\n· 퇴직금: 1년 이상 근무 시 지급\n\n명세서가 이상하면 경영지원팀에 문의하세요.'],
+  ['🔒 보안·개인정보 수칙',()=>'[가상 예시] 보안·개인정보 수칙\n\n· 계정과 비밀번호는 공유하지 않아요.\n· 모든 업무 계정에 2단계 인증을 켜요.\n· 공용 와이파이에서는 업무 자료를 열지 않아요.\n· 생성형 AI 도구에 고객·직원 개인정보와 내부 자료를 넣지 않아요.\n· 자리를 비울 때는 화면을 잠가요.\n· 분실이나 유출이 의심되면 바로 슬랙 #보안 채널과 경영지원팀에 알려요.'],
+  ['💻 장비·재택 지원',()=>'[가상 예시] 장비·재택 지원\n\n· 노트북: 입사 첫날 지급, 퇴사 시 반납\n· 재택 환경 지원금: 1회 30만 원 (모니터, 의자 등)\n· 업무 도구(슬랙·노션 등) 계정은 입사 전에 만들어 드려요.\n· 장비 문제는 슬랙 #IT-도움 채널에 남겨 주세요.']
+];
+function openDoc(title,body){
+  if($('dialog'))return;
+  const d=el('dialog',{className:'doc'}), close=()=>{d.close();d.remove()};
+  d.append(el('h2',{textContent:title}),p('가상 예시 문서','mut'),p(body()),btn('닫기',close,'sub'));
+  d.oncancel=()=>d.remove();d.setAttribute('aria-label',title);document.body.append(d);d.showModal();
+}
+function docsCard(){
+  const c=card('📂 규정 및 복리후생 안내',el('div',{className:'chips'},...DOCS.map(([t,body])=>btn(t,()=>openDoc(t,body),'sub'))));
+  c.classList.add('wide');return c;
+}
+
+function completion(x){
+  const s=stat(x);
+  if(x.confirmed){
+    return el('div',{className:'box ok'},p('🎉 온보딩 1회 완료','big'),p(x.name+' · '+x.job),
+      p('과제 완료율 '+x.confirmed.pct+'% · 설문 '+x.confirmed.surveys+'/4회'),
+      p('조치한 알림 '+x.confirmed.handled+'건 · 확인일 '+x.confirmed.date));
+  }
+  const b=btn('대표 완료 확인',()=>{x.confirmed={pct:s.pct,surveys:s.surveys,handled:x.alerts.length,date:iso(today)};render()});
+  b.disabled=!s.ready||!can('confirm');
+  const met=s.checks.filter(c=>c[1]).length;
+  return el('div',null,el('div',{className:'flex'},donut(s.pct,'과제 완료율'),el('div',{className:'grow'},
+      p('완료 조건 '+met+' / '+s.checks.length+' 충족'),bar(met/s.checks.length*100),
+      ...s.checks.map(([n,ok,v])=>el('span',{className:'badge'+(ok?' yes':''),textContent:(ok?'✓ ':'· ')+n+(n.startsWith('미조치')&&!can('alerts')?'':' ('+v+')')})))),
+    el('p',null,b),can('confirm')?null:p('완료 확인 권한이 없어요.','mut'));
+}
+
+people[0].used['2027-01-11']=true;people[2].used['2027-01-11']=true;
+
+function tipTile(label,lines,warn){
+  const items=lines.length?lines:['해당 내용 없음'];
+  const t=tile(label,lines.length,warn);t.classList.add('has');t.tabIndex=0;
+  t.setAttribute('aria-label',label+' '+lines.length+'건: '+items.join(', '));
+  const tip=el('div',{className:'tip'},...items.map(v=>el('span',{textContent:v})));tip.setAttribute('role','tooltip');t.append(tip);return t;
+}
+function weekly(){
+  const active=people.filter(q=>q.active&&weekOf(q)>=1&&weekOf(q)<=4&&!q.confirmed);
+  const used=active.filter(q=>q.used[iso(today)]).length, rate=active.length?Math.round(used/active.length*100):0;
+  const open=people.flatMap(q=>q.alerts.filter(a=>a.state!=='조치 완료').map(a=>q.name+' · '+a.week+'주차 '+a.area+' ('+a.state+')'));
+  const asks=inbox.map(q=>q.from.map(f=>f.name).join(', ')+' · '+q.text);
+  const ready=people.filter(q=>!q.confirmed&&stat(q).ready).map(q=>q.name+' · '+q.job+' · 과제 '+stat(q).pct+'%');
+  const go=(k)=>btn('바로 가기',()=>{navSel.boss=k;render()},'sub');
+  const names=l=>l.length?el('div',{className:'who'},...l.map(t=>el('span',{textContent:t}))):el('span',{className:'mut',textContent:'해당 없음'});
+  const row=(icon,label,list,key,hot)=>el('tr',null,el('td',{className:'nm',textContent:icon+' '+label}),
+    el('td',null,el('span',{className:'ct '+(list.length?(hot?'hot':''):'zero'),textContent:list.length+'건'})),el('td',null,names(list)),el('td',null,list.length?go(key):'✅'));
+  const wk=[...new Set(people.filter(q=>!q.confirmed&&weekOf(q)>=1&&weekOf(q)<=4).map(q=>weekOf(q)))].sort();
+  const rows=[];
+  if(can('alerts'))rows.push(row('🚨','미조치 알림',open,'alerts',true));
+  if(can('answer'))rows.push(row('❓','답할 질문',asks,'ask',true));
+  if(can('confirm'))rows.push(row('🏁','완료 확인 대기',ready,'done',false));
+  const c=card('📌 이번 주 확인할 것',
+    el('div',{className:'tbw'},el('table',{className:'st todo'},el('thead',null,el('tr',null,...['할 일','건수','대상','이동'].map(h=>el('th',{textContent:h})))),el('tbody',null,...rows))),
+    el('div',{className:'box'+(rate<70&&active.length?'':' ok')},el('b',{textContent:'📈 주간 사용률 '+(active.length?rate+'%':'-')+' (목표 70%)'}),p(used+'/'+active.length+'명이 오늘 질문·과제 체크·설문 중 1회 이상 사용','mut'),bar(rate)),
+    ...(wk.length?[el('div',{className:'box'},el('b',{textContent:'🗒 대표 할 일'}),...wk.map(n=>p(n+'주차 · '+WEEK[n-1].boss+' ('+people.filter(q=>!q.confirmed&&weekOf(q)===n).map(q=>q.name).join(', ')+')')))]:[]),
+    p('면담 주기: '+co.meet,'mut'));
+  c.classList.add('wide');return c;
+}
+
+function overview(){
+  const done=people.filter(q=>q.confirmed);
+  const soon=people.filter(q=>!q.confirmed&&weekOf(q)<1);
+  const learning=people.filter(q=>!q.confirmed&&weekOf(q)>=1);
+  const avg=people.length?Math.round(people.reduce((n,q)=>n+stat(q).pct,0)/people.length):0;
+  const personButton=q=>{
+    const i=people.indexOf(q), s=stat(q), color=colorOf(q);
+    const b=btn('',()=>{select(i);render()},'person'+(i===sel?' on':''));
+    const dot=el('span',{className:'dot'});dot.style.background=color;
+    b.append(el('div',null,dot,q.name+' · '+q.job+' · 과제 '+s.pct+'%'+(s.open&&can('alerts')?' · 🚨'+s.open:'')+(q.active?'':' · 접근 중지')+(late(q.start)?' · ⚠️파일럿 기간 초과':'')),weekStrip(q,color));
+    const asks=can('answer')?inbox.filter(i=>i.from.includes(q)):[];
+    if(asks.length)b.append(el('div',{className:'askline',textContent:'📩 문의 '+asks.length+'건: '+asks.map(a=>a.text).join(' / ')}));
+    b.style.borderLeftColor=color;return b;
+  };
+  const stage=q=>q.confirmed?['온보딩 완료','g']:weekOf(q)<1?['입사 예정','m']:weekOf(q)>4?['4주 경과','r']:[weekOf(q)+'주차','o'];
+  const rows=people.map((q,idx)=>{
+    const s=stat(q),[st,cl]=stage(q),color=colorOf(q);
+    const dot=el('span',{className:'dot'});dot.style.background=color;
+    const wk=WEEK.map((w,i)=>{const l=q.tasks.filter(t=>t.week===i),n=l.filter(t=>t.done).length;
+      return el('td',null,el('span',{className:'cell'+(l.length&&n===l.length?' full':n?' part':'')+(weekOf(q)===i+1&&!q.confirmed?' now':''),textContent:n+'/'+l.length}))});
+    const flags=[];
+    if(can('alerts')&&s.open)flags.push(el('span',{className:'bdg r',textContent:'🚨 알림 '+s.open}));
+    const asks=can('answer')?inbox.filter(a=>a.from.includes(q)).length:0;
+    if(asks)flags.push(el('span',{className:'bdg b',textContent:'📩 문의 '+asks}));
+    if(!q.active)flags.push(el('span',{className:'bdg m',textContent:'접근 중지'}));
+    if(late(q.start))flags.push(el('span',{className:'bdg r',textContent:'⚠️ 기간 초과'}));
+    const fill=el('div');fill.style.width=s.pct+'%';
+    const tr=el('tr',{className:idx===sel?'sel':'',tabIndex:0,onclick:()=>{select(idx);render()},onkeydown:e=>{if(e.key==='Enter'){select(idx);render()}}},
+      el('td',null,dot,el('b',{textContent:q.name}),el('div',{className:'mut',textContent:q.job})),
+      el('td',null,el('span',{className:'bdg '+cl,textContent:st})),...wk,
+      el('td',null,el('div',{className:'mini'},el('div',{className:'bar'},fill),el('b',{textContent:s.pct+'%'}))),
+      el('td',null,...(flags.length?flags:['-'])));
+    return tr;
+  });
+  const table=el('div',{className:'tbw'},el('table',{className:'st'},
+    el('thead',null,el('tr',null,...['신입','단계','1주차','2주차','3주차','4주차','과제 완료율','확인할 점'].map(h=>el('th',{textContent:h})))),
+    el('tbody',null,...rows)));
+  const groups=[p('표에서 이름을 누르면 아래 메뉴(근로자 정보·커리큘럼 등)가 그 신입 기준으로 바뀌어요. 주차 칸은 완료한 과제 수/전체예요.','mut'),table];
+  const c=card('👥 신입 교육 현황',
+    el('div',{className:'tiles'},nameTile('전체 신입',people),nameTile('교육 중',learning),nameTile('완료',done),nameTile('입사 예정',soon)),
+    p('평균 과제 완료율 '+avg+'% · 우리 회사 KPI 인정: '+(done.length?'1곳':'아직 아님'),'mut'),bar(avg),
+    ...groups);
+  c.classList.add('wide');return c;
+}
+
+function directory(){
+  const x=people[sel];
+  const cats=Object.keys(JOBS).map(job=>{
+    const list=people.filter(q=>q.job===job);
+    return list.length?el('div',{className:'cat'},el('b',{textContent:job}),...list.map(q=>btn(q.name,()=>{select(people.indexOf(q));render()},'sub'+(q===x?' on':'')))):null;
+  });
+  return card('🪪 근로자 정보',p('직무별로 이름을 선택하세요.','mut'),...cats,
+    el('div',{className:'info'},el('b',{textContent:x.name}),...[['직무',x.job],['부서',x.dept],['담당 관리자(사수)',x.mentor],['입사일',x.start]].map(([k,v])=>p(k+': '+(v||'미입력')))));
+}
+
+const SENIORS=[{name:'강민서',job:'마케터',dept:'마케팅팀',mentor:'정다은',start:'2026-12-07'},{name:'윤태호',job:'개발자',dept:'개발팀',mentor:'한지훈',start:'2026-11-02'}];
+const meetings={};
+const addMonths=(date,n)=>{const d=new Date(date);d.setUTCMonth(d.getUTCMonth()+n);return d};
+const monthOf=q=>today>=addMonths(q.start,2)&&today<addMonths(q.start,3)?3:today>=addMonths(q.start,1)&&today<addMonths(q.start,2)?2:0;
+function meetingCard(){
+  const all=[...SENIORS,...people];
+  const rows=[2,3].flatMap(n=>{
+    const list=all.filter(q=>monthOf(q)===n);
+    return [el('div',{className:'weekgroup'},el('span',{textContent:'입사 '+n+'개월차'}),el('span',{textContent:list.length+'명'})),
+      ...list.map(q=>{
+        const m=meetings[q.name+n]??={open:false,sent:'',text:letter('입사 '+n+'개월차를 맞아 1:1 면담을 요청드립니다. 30분 정도 가능한 날짜와 시간을 답장해 주세요.',q.name+'님, 면담 관련하여 하기와 같이 안내 드립니다.')};
+        const head=el('div',{className:'row'},el('span',{className:'grow',textContent:q.name+' · '+q.job+' · 입사일 '+q.start+(m.sent?' · ✓ 요청함('+m.sent+')':'')}),
+          btn(m.sent?'다시 요청':'면담 요청',()=>{m.open=!m.open;render()},'sub'));
+        if(!m.open)return el('div',{className:'box'},head);
+        const box=el('textarea',{rows:7,value:m.text,oninput:()=>m.text=box.value});box.setAttribute('aria-label',q.name+' 면담 요청 내용');
+        const send=btn(co.messenger+'(으)로 면담 요청 발송',()=>{
+          const text=box.value.trim();if(!text)return;
+          sent.unshift({who:q,to:'신입 본인',name:q.name,text,date:iso(today),channel:co.messenger});m.sent=iso(today);m.open=false;render();
+        });
+        send.disabled=!co.linked;
+        return el('div',{className:'box'},head,box,el('div',{className:'chips'},btn(co.linked?'✓ '+co.messenger+' 연동됨 (시연)':co.messenger+' 연동하기',()=>{co.linked=!co.linked;render()},'sub'+(co.linked?' on':'')),send));
+      }),list.length?null:p('해당 인원이 없어요.','mut')].filter(Boolean);
+  });
+  const c=card('🤝 입사 2·3개월차 면담',p('적응 설문 없이 직접 면담해요. 발송은 시연이에요.','mut'),...rows);c.classList.add('wide');return c;
+}
+
+function bossView(){
+  const x=people[sel];
+
+  const alerts=card('🚨 '+x.name+' 적응 알림',...(x.alerts.length?x.alerts.map(a=>{
+    const box=el('div',{className:'box'+(a.state==='조치 완료'?' ok':'')},p(a.week+'주차 · '+a.area+' · '+a.state),p('원인: '+a.cause),p('권장: '+tipOf(a),'mut'));
+    if(a.state!=='조치 완료'){
+      const row=el('div',{className:'chips'});
+      if(a.state!=='면담 예정')row.append(btn('면담 잡기',()=>{a.state='면담 예정';render()},'sub'));
+      row.append(btn('조치 완료',()=>{a.state='조치 완료';render()},'sub'));box.append(row);
+    }
+    return box;
+  }):[p('전달된 알림이 없어요.','mut')]));
+
+  alerts.id='riskcard';
+
+  const questions=card('❓ 도우미가 답 못한 질문',...(inbox.length?inbox.map((q,i)=>{
+    const box=el('textarea',{rows:7,required:true,value:q.draft??draftFor(q.text),oninput:()=>q.draft=box.value}), msg=p('','mut');box.setAttribute('aria-label',q.text+' 답변');
+    if(focusQ===q.text)setTimeout(()=>{box.focus();box.scrollIntoView({block:'center'});focusQ=null},0);
+    return el('form',{className:'box'+(focusQ===q.text?' focusq':''),onsubmit:e=>{e.preventDefault();const a=box.value.trim();if(!a)return;
+        if(a.includes(NEED)){msg.textContent='"확인 필요" 부분을 회사 기준으로 바꿔 주세요.';return}
+        faq[q.text]=a;q.from.forEach(f=>{f.log.push(['대표 답변 ('+q.text+'): '+a]);sent.unshift({who:f,to:'신입 본인',name:f.name,text:a,date:iso(today),channel:co.messenger})});inbox.splice(i,1);render()}},
+      p('문의: '+q.text+' — '+q.from.map(f=>f.name).join(', ')),p('✍️ 답변 초안이 자동으로 작성됐어요. 확인하고 고친 뒤 보내세요.','mut'),box,el('button',{textContent:'답변 보내기'}),msg);
+  }):[p('대기 중인 질문이 없어요.','mut')]));
+  questions.id='inboxcard';questions.classList.add('wide');
+
+  const input=el('input',{required:true,placeholder:(tab+1)+'주차 새 과제'});
+  const plan=card('✏️ '+x.name+' 주차별 커리큘럼',weekTabs(x),
+    p('대표 할 일: '+WEEK[tab].boss,'mut'),
+    
+    ...x.tasks.filter(t=>t.week===tab).map(t=>el('div',null,el('div',{className:'row'},el('span',{className:'grow',textContent:(t.done?'✅ ':'⬜ ')+t.t+(t.cond?' — '+t.cond:'')}),
+      x.confirmed||!can('edit')?null:btn('삭제',()=>{x.tasks.splice(x.tasks.indexOf(t),1);render()},'sub')),el('div',{className:'files'},...fileList(t,false)))),
+    x.confirmed||!can('edit')?null:el('form',{className:'row',onsubmit:e=>{e.preventDefault();const v=input.value.trim();if(v){x.tasks.push({id:uid++,week:tab,t:v,done:false,files:[]});x.tasks.sort((a,b)=>a.week-b.week);render()}}},el('div',{className:'grow'},input),el('button',{textContent:'추가'})));
+
+  const banner=riskBanner();if(banner)banner.classList.add('wide');
+  const open=x.alerts.filter(a=>a.state!=='조치 완료').length;
+  const groups=[['현황',[['overview','📊 신입 교육 현황',[overview()]],['weekly','🗓 이번 주 확인할 것',[weekly()]],['done','🏁 완료 확인',[card('🏁 '+x.name+' 완료 확인',completion(x))]]]]];
+  if(can('alerts'))groups.push(['적응 관리',[['alerts','🚨 적응 알림',[alerts],open||''],['compose','✉️ 메신저 안내 보내기',[composer(x)]]]]);
+  const ask=[];if(can('answer'))ask.push(['ask','❓ 답 못한 질문',[questions],inbox.length||''],['faq','📚 FAQ',[faqCard()]]);
+  const pl=leaves.filter(l=>l.state==='대기').length, pe=expenses.filter(e=>e.state==='검토 대기').length;
+  groups.push(['승인·검토',[['leaves','🏖 연차 승인',[leaveReview()],pl||''],['exps','🧾 경비 검토',[expenseReview()],pe||''],['cars','🚗 차량 승인',[vehicleReview()],vehicles.filter(v=>v.state==='대기').length||''],['subs','📂 제출 과제',[submissionsCard()]]]],['입사·일정',[['hire','👤 입사 예정 관리',[hireCard()],hires.filter(h=>!h.registered).length||''],['events','📅 사내 행사·교육',[eventCard()]]]]);
+  groups.push(['사람·교육',[['people','👥 근로자 정보',[directory()]],['plan','✏️ 커리큘럼 수정',[plan]],['meet','🤝 2·3개월차 면담',[meetingCard()]]]]);
+  if(ask.length)groups.splice(1,0,['문의',ask]);
+  return shell('boss',[questionBanner(),banner],groups);
+}
+
+const SKILLS={
+ 마케터:{'분석':['성과 데이터 해석','고객·시장 조사'],'콘텐츠':['콘텐츠 기획','카피라이팅'],'운영':['광고 캠페인 운영','SNS 채널 운영']},
+ 개발자:{'구현':['프론트엔드 구현','백엔드·API 구현'],'품질':['코드 리뷰 반영','테스트 작성'],'운영':['배포 자동화','장애 대응']},
+ 영업:{'고객':['고객 요구 정리','고객 관계 관리'],'제안':['제안서 작성','제품 시연'],'성과':['영업 기회 관리','계약 협의']}
+};
+function skillPicker(job,value,disabled){
+  return el('div',null,el('p',{textContent:job+' 요구 역량 (1개 선택)'}),...Object.entries(SKILLS[job]).map(([group,list])=>
+    el('fieldset',{disabled},el('legend',{textContent:group}),...list.map(v=>el('label',{className:'t'},el('input',{type:'radio',name:'skill',value:v,required:true,checked:v===value}),v)))));
+}
+
+function emailName(x,suffix){
+  const msg=el('span',{className:'mut'});msg.setAttribute('role','status');
+  const addr=el('div',{textContent:x.email||'등록된 이메일 없음'});
+  const copy=x.email?btn('주소 복사',()=>{
+    const manual=()=>{const r=document.createRange();r.selectNodeContents(addr);getSelection().removeAllRanges();getSelection().addRange(r);msg.textContent=' 선택했어요. 직접 복사해 주세요.'};
+    try{navigator.clipboard.writeText(x.email).then(()=>msg.textContent=' 복사했어요.',manual)}catch(e){manual()}
+  },'sub'):null;
+  msg.style.color='#fff';
+  const wrap=el('span',{className:'mailwrap'});
+  wrap.append(btn(x.name,()=>wrap.classList.toggle('open'),'name'),el('span',{textContent:suffix??' · '+x.job+' · '+(x.active?'접근 허용':'접근 중지')}),el('div',{className:'pop'},addr,copy,msg));
+  return wrap;
+}
+
+function contactCard(){
+  return card('📇 사내 임직원 연락처',p('이름에 마우스를 올리거나 누르면 메일 주소가 보여요. 가상 연락처예요.','mut'),
+    ...[...new Set(STAFF.map(m=>m.dept))].flatMap(dept=>[el('div',{className:'group',textContent:dept}),
+      ...STAFF.filter(m=>m.dept===dept).map(m=>el('div',{className:'contact'},emailName(m,' '+m.title),el('span',{className:'nums',textContent:'사내 '+m.office+' · 개인 '+m.mobile})))]));
+}
+
+function adminView(){
+  const old=editing===null?null:people[editing];
+  const field=(label,name,value,type,required=true)=>el('label',{className:'f'},label+(required?'':' (선택)'),el('input',{name,value:value||'',type:type||'text',required}));
+  const choose=(label,name,options,value,disabled)=>el('label',{className:'f'},label,el('select',{name,disabled:!!disabled},...options.map(o=>el('option',{textContent:o,selected:o===value}))));
+  const pickFrom=(label,name,groups,value)=>el('label',{className:'f'},label,el('select',{name},el('option',{value:'',textContent:'선택 안 함'}),
+    ...groups.map(([g,list])=>el('optgroup',{label:g},...list.map(v=>el('option',{value:v,textContent:v,selected:v===value}))))));
+  const skill=el('div',null,skillPicker(old?old.job:Object.keys(JOBS)[0],old&&old.skill,!!old));
+  const jobSelect=choose('직무','job',Object.keys(JOBS),old&&old.job,old);
+  jobSelect.querySelector('select').onchange=e=>skill.replaceChildren(skillPicker(e.target.value,null,false));
+
+  const form=el('form',{onsubmit:e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+      for(const k in d)d[k]=d[k].trim();
+      if(!d.name){notice='이름을 입력해 주세요.';render();return}
+      if(old){Object.assign(old,d);select(editing);notice=d.name+' 정보를 수정했어요.';editing=null}
+      else{const x=person(d.name,d.job,d.start,d.skill);Object.assign(x,{dept:d.dept,type:d.type,mentor:d.mentor,email:d.email});people.push(x);select(people.length-1);notice=d.name+' 등록 완료. 대표 화면과 신입 화면에 적용됐어요.'+(late(d.start)?' ⚠️ 입사일이 늦어 파일럿 기간 안에 4주를 마칠 수 없어요.':'')}
+      render()}},
+    field('신입 이름','name',old&&old.name),jobSelect,
+    field('입사일','start',old?old.start:LAST_START,'date'),p('파일럿 안에 4주를 마치려면 '+LAST_START+'까지 입사해야 해요.','mut'),skill,
+    pickFrom('부서 (선택)','dept',[['부서',DEPTS]],old&&old.dept),choose('고용형태','type',['정규직','계약직','수습','인턴','기타'],old&&old.type),
+    pickFrom('담당 관리자 (선택)','mentor',[...new Set(STAFF.map(m=>m.dept))].map(d=>[d,STAFF.filter(m=>m.dept===d).map(m=>m.name)]),old&&old.mentor),field('사내 이메일','email',old&&old.email,'email',false),
+    old?p('직무와 요구 역량은 커리큘럼이 이미 만들어져 바꿀 수 없어요.','mut'):null,
+    el('div',{className:'chips'},el('button',{textContent:old?'수정 저장':'신입 등록하고 커리큘럼 생성'}),old?btn('취소',()=>{editing=null;render()},'sub'):null));
+
+  const accounts=card('👤 신입 계정 관리',p('이름에 마우스를 올리거나 누르면 사내 이메일이 보여요.','mut'),...people.map((x,i)=>el('div',{className:'row box'},
+    emailName(x),
+    btn('정보 수정',()=>{editing=i;notice='';render()},'sub'),
+    btn(x.active?'접근 중지':'접근 허용',()=>{x.active=!x.active;render()},'sub'),
+    btn('화면 보기',()=>{select(i);view='new';render()},'sub'))));
+
+  const rows=PERMS.map(([k,label])=>el('tr',null,el('td',{textContent:label}),...['대표'].map(r=>{
+    const c=el('input',{type:'checkbox',checked:perm[r][k],onchange:()=>{perm[r][k]=c.checked}});c.setAttribute('aria-label',r+' '+label);return el('td',null,c)})));
+  const permissions=el('details',{className:'card'},el('summary',{textContent:'🔐 역할별 권한 (파일럿 이후 검토)'}),el('table',null,el('tr',null,...['기능','대표'].map(t=>el('th',{textContent:t}))),...rows),
+    p('관리자(담당자 포함)는 모든 기능을 사용해요.','mut'));
+
+  const toggle=(label,cls)=>{const c=el('input',{type:'checkbox',checked:document.body.classList.contains(cls),onchange:()=>document.body.classList.toggle(cls,c.checked)});return el('label',{className:'t'},c,label)};
+  const access=card('👓 화면 접근성',toggle('큰 글씨','large'),toggle('고대비','contrast'));
+
+  const status=p(notice,'box ok');status.setAttribute('role','status');
+  return el('div',{className:'cols'},card(old?'✏️ 신입 정보 수정':'➕ 신규 입사자 등록',form,notice?status:null,p('시연용 가상 정보만 입력하세요. 주민번호·계좌·연봉은 받지 않아요.','mut')),
+    el('div',{className:'stack'},accounts,permissions),access);
+}
+
+function newView(){
+  const x=people[sel], now=weekOf(x), s=stat(x);
+  const pick=el('select',{onchange:e=>{select(+e.target.value);render()}},...people.map((q,i)=>el('option',{value:i,textContent:q.name+' · '+q.job,selected:i===sel})));
+  pick.setAttribute('aria-label','신입 선택');
+  const picker=el('div',{className:'card'},el('label',{className:'f'},'시연할 신입',pick),x.confirmed?p('🎉 온보딩 1회를 완료했어요.'):p('대표 확인까지 끝나면 완료예요.','mut'));
+  if(!x.active)return el('div',{className:'cols'},picker,card('🔒 접근 중지',p('이 계정은 접근이 중지됐어요. 관리자에게 문의해 주세요.')));
+
+  const log=el('div',{id:'log'},p('안녕하세요 '+x.name+'님! 궁금한 점을 물어보세요.','msg'),...x.log.map(([text,me,unknown])=>{
+    const m=el('div',{className:'msg'+(me?' me':'')},text);
+    if(unknown){
+      const found=inbox.find(q=>q.text===unknown), sent=found&&found.from.includes(x);
+      const b=btn(sent?'보냈어요':'대표에게 질문 보내기',()=>{if(found){found.from.push(x);found.seen=false}else inbox.push({text:unknown,from:[x]});render()},'sub');
+      b.disabled=sent||!!faq[unknown];m.append(el('br'),b);
+    }
+    return m;
+  }));
+  const ask=el('input',{placeholder:'궁금한 점 입력',required:true});
+  function send(q){
+    const a=faq[q]||approvedFor(q)||(/담당|사수|관리자/.test(q)?(x.mentor?'담당 관리자는 '+x.mentor+'님이에요.':null):/연차|휴가/.test(q)?co.leave:/급여|월급/.test(q)?co.pay:/근무|출근|근태|지각/.test(q)?co.work:/수습|복지|복리/.test(q)?(co.benefit||null):/시스템|슬랙|노션|도구|협업/.test(q)?'사용 시스템은 '+co.tool+'이에요.':null);
+    use(x);x.log.push([q,true]);x.log.push(a?[a]:['등록된 안내에 없는 질문이에요.',false,q]);render();
+    $('#log').scrollTop=1e6;
+  }
+  const chat=card('💬 온보딩 도우미',log,
+    el('div',{className:'chips'},...['출근 시간이 언제예요?','담당 관리자가 누구예요?','급여일이 언제예요?','법인카드는 어떻게 써요?'].map(q=>btn(q,()=>send(q),'sub'))),
+    el('form',{className:'row',onsubmit:e=>{e.preventDefault();const q=ask.value.trim();if(q)send(q)}},el('div',{className:'grow'},ask),el('button',{textContent:'보내기'})));
+  chat.id='chat';chat.classList.add('wide');
+  chat.append(el('div',{className:'body'},...[...chat.children].slice(1)));
+  chat.firstChild.textContent='💬 무엇이든 물어보세요 · 온보딩 도우미';
+  const hello=el('div',{className:'hello wide'},el('b',{textContent:x.name+' 님, 반가워요 👋'}),el('span',{textContent:x.job+' · '+weekLabel(x)}));
+
+  const total=x.tasks.length, doneN=x.tasks.filter(t=>t.done).length;
+  const plan=card('🗓️ 나의 4주 커리큘럼',
+    el('div',{className:'flex'},donut(s.pct,'전체 진행률'),el('div',{className:'grow'},p(weekLabel(x),'big'),p('과제 '+total+'개 중 '+doneN+'개 완료'),p('남은 과제 '+(total-doneN)+'개','mut'))),
+    weekBlocks(x,now));
+
+  let survey;
+  const lessons=x.tasks.filter(t=>t.week===tab);
+  if(x.surveys[tab])survey=p('✅ '+(tab+1)+'주차 설문을 제출했어요.');
+  else if(tab+1!==now)survey=el('div',null,p(tab+1>now?'해당 주차가 되면 열려요.':'제출 기간이 지났어요.','mut'),
+    el('div',{className:'group',textContent:'교육 현황'}),...lessons.map(t=>p('· '+t.t)),
+    ...GROUPS.flatMap((g,i)=>[el('div',{className:'group',textContent:g}),p('· '+SOFT[tab][i])]));
+  else{
+    const edu=[], score=[], msg=p('','mut'), share=el('input',{type:'checkbox'}), note=el('textarea',{rows:3,placeholder:'편하게 적어 주세요. 비워 두셔도 괜찮아요.'});note.setAttribute('aria-label','이번 주 어려웠던 점이나 알고 싶은 내용');
+    const pickRow=(cls,values,label,save,labels)=>{const row=el('div',{className:cls});row.setAttribute('role','group');row.setAttribute('aria-label',label);
+      values.forEach((v,k)=>{const b=btn(labels?labels[k]:String(v),()=>{save(v);[...row.children].forEach(c=>c.classList.toggle('on',c===b))},'sub');b.setAttribute('aria-label',labels?label+' '+v+'점':String(v));row.append(b)});return row};
+    survey=el('div',null,el('div',{className:'box'},p('😊 정답은 없어요. 1분이면 끝나고, 평가에는 반영되지 않아요.'),p('느낌에 가까운 쪽을 골라 주세요.','mut')),
+      el('div',{className:'group',textContent:'① 이번 주 교육은 어땠나요?'}),
+      ...lessons.flatMap((t,i)=>[p(t.t),pickRow('choice',['못 받음','받는 중','할 수 있음'],t.t,v=>edu[i]=v,['아직 못 받았어요','듣는 중이에요','잘 배웠어요'])]),
+      ...GROUPS.flatMap((g,i)=>[el('div',{className:'group',textContent:'②③④'[i]+' '+g}),p(SOFT[tab][i]),pickRow('scale',[1,2,3,4,5],g,v=>score[i]=v,FACES)]),
+      p('😣 많이 어려워요 ~ 😄 아주 편해요','mut'),
+      el('div',{className:'group',textContent:'⑤ 더 하고 싶은 말이 있나요? (선택)'}),
+      p('이번 주에 가장 어려웠던 점이나 더 알고 싶은 내용이 있다면 적어 주세요.'),note,
+      p('아래 칸을 체크하면 이름과 함께 "아직 못 받음" 교육, 편하지 않다고 고른 문항('+co.risk+'점 이하), 위에 적은 내용이 대표와 관리자에게 전달돼요. 체크하지 않으면 전달되지 않아요.','mut'),
+      el('label',{className:'t'},share,'대표·관리자에게 도움을 요청할게요 (선택)'),
+      btn('설문 제출',()=>{
+        if(lessons.some((_,i)=>!edu[i])||GROUPS.some((_,i)=>!score[i])){msg.textContent='빠진 문항이 있어요. 눌러서 골라 주시면 제출돼요.';return}
+        x.surveys[tab]=true;use(x);
+        if(share.checked){
+          lessons.forEach((t,i)=>{if(edu[i]==='못 받음')x.alerts.push({week:tab+1,area:t.t,state:'새 알림',kind:'교육',cause:'"'+t.t+'" 교육을 못 받음',cond:t.cond})});
+          if(note.value.trim())x.alerts.push({week:tab+1,area:'신입 의견',kind:'적응',cause:'신입 의견: '+note.value.trim()});
+          GROUPS.forEach((g,i)=>{if(score[i]<=+co.risk)x.alerts.push({week:tab+1,area:g,state:'새 알림',kind:'적응',cause:'"'+WEEK[tab].adapt[i]+'" 항목이 어려움'})});
+        }
+        render();
+      }),msg);
+  }
+  if(role==='신입')picker.firstChild.hidden=true;
+  picker.classList.add('wide');
+  const got=sent.filter(m=>m.who===x&&m.to==='신입 본인');
+  return shell('new',[hello,picker],[
+    ['시작',[['chat','🤖 온보딩 도우미',[chat]]]],
+    ['교육',[['plan','📅 나의 커리큘럼',[plan]],['survey','📝 주간 적응 설문',[card('📝 '+(tab+1)+'주차 교육·적응 설문',survey)]]]],
+    ['신청',[['leave','🏖 연차 신청',[leaveCard(x)],leaves.filter(l=>l.who===x&&l.state==='대기').length||''],['exp','🧾 경비·영수증',[expenseCard(x)]],['car','🚗 법인차량 신청',[vehicleCard(x)],vehicles.filter(v=>v.who===x&&v.state==='대기').length||'']]],
+    ['자료',[['docs','📎 규정 및 복리후생 안내',[docsCard()]],['contact','📞 임직원 연락처',[contactCard()]]]]]);
+}
+
+
+// ===== v19: 연차·경비·입사 예정·행사·제출 과제 =====
+const sampleFile=(name,text)=>({name,image:false,url:'data:text/plain;charset=utf-8,'+encodeURIComponent(text)});
+people[2].tasks[0].files.push(sampleFile('고객요구정리_예시.txt','가상 제출물: 고객 요구 정리 예시'));
+people[0].tasks[0].files.push(sampleFile('온보딩_세팅_캡처_예시.txt','가상 제출물'));
+const leaves=[{id:1,who:people[0],type:'연차',from:'2027-01-20',to:'2027-01-20',days:1,reason:'개인 일정',state:'대기',reply:''}];
+const expenses=[{id:1,who:people[0],date:'2027-01-08',cat:'식대',amount:48000,note:'마케팅팀 점심 4인, 신입 환영 식사입니다.',files:[sampleFile('영수증_예시.txt','가상 영수증')],state:'검토 대기',review:''}];
+const hires=[
+  {id:1,name:'최민재',job:'영업',dept:'영업팀',start:'2027-01-18',mentor:'오세린',status:'오퍼 수락',checks:{'근로계약서':true,'장비 준비':false,'계정 생성':false,'사수 지정':true},registered:false},
+  {id:2,name:'한소율',job:'마케터',dept:'마케팅팀',start:'2027-01-25',mentor:'정다은',status:'입사 확정',checks:{'근로계약서':true,'장비 준비':true,'계정 생성':false,'사수 지정':true},registered:false}];
+const HIRE_STATUS=['면접 진행','오퍼 수락','입사 확정'];
+const events=[
+  {id:1,title:'영업 고객 제안 교육',date:'2027-01-14',time:'15:00~17:00',place:'본사 3층 세미나실',target:'영업',attendees:['오세린','박서연','최민재'],note:'제안서 작성과 고객 미팅 롤플레이'},
+  {id:2,title:'전사 신입 환영 점심',date:'2027-01-21',time:'12:00~13:30',place:'사내 라운지',target:'전체',attendees:['정우진','정다은','한지훈','오세린','윤가람','김하늘','이도윤','박서연'],note:'이번 달 입사자 소개'}];
+const ROSTER=()=>[...new Set([...STAFF.map(m=>m.name),...people.map(q=>q.name),...hires.map(h=>h.name)])];
+const fmtWon=n=>Number(n).toLocaleString('ko-KR')+'원';
+const stBadge=st=>el('span',{className:'bdg '+(['승인','입사 확정','완료'].includes(st)?'g':['반려','보완 요청'].includes(st)?'r':'o'),textContent:st});
+const fld=(label,node)=>el('label',{className:'f'},label,node);
+const leaveDays=(type,from,to)=>{
+  if(type==='반차')return .5;if(type==='반반차')return .25;
+  let n=0;for(let d=new Date(from);d<=new Date(to);d=new Date(+d+DAY)){const w=d.getUTCDay();if(w>0&&w<6)n++}return n;
+};
+function leaveCard(x){
+  const months=Math.max(0,Math.floor((today-new Date(x.start))/(30*DAY)));
+  const mine=leaves.filter(l=>l.who===x), used=mine.filter(l=>l.state!=='반려').reduce((n,l)=>n+l.days,0);
+  const type=el('select',null,...['연차','반차','반반차'].map(t=>el('option',{textContent:t}))),
+    from=el('input',{type:'date',value:iso(today),min:iso(today)}), to=el('input',{type:'date',value:iso(today),min:iso(today)}),
+    reason=el('textarea',{rows:2,placeholder:'사유나 인수인계 메모 (선택)'}), msg=p('','mut');
+  type.setAttribute('aria-label','종류');from.setAttribute('aria-label','시작일');to.setAttribute('aria-label','종료일');
+  const form=el('form',{onsubmit:e=>{e.preventDefault();
+    const f=from.value,t=type.value==='연차'?to.value:f;
+    if(!f||t<f){msg.textContent='날짜를 확인해 주세요.';return}
+    const days=leaveDays(type.value,f,t);if(!days){msg.textContent='주말만 선택하셨어요. 평일을 골라 주세요.';return}
+    leaves.unshift({id:uid++,who:x,type:type.value,from:f,to:t,days,reason:reason.value.trim(),state:'대기',reply:''});use(x);render()}},
+    el('div',{className:'row'},el('div',{className:'grow'},fld('종류',type)),el('div',{className:'grow'},fld('시작일',from)),el('div',{className:'grow'},fld('종료일 (연차만)',to))),
+    fld('사유 (선택)',reason),el('button',{textContent:'연차 신청하기'}),msg);
+  const rows=mine.map(l=>el('tr',null,el('td',{textContent:l.type}),el('td',{textContent:l.from===l.to?l.from:l.from+' ~ '+l.to}),el('td',{textContent:l.days+'일'}),
+    el('td',null,stBadge(l.state),l.reply?el('div',{className:'mut',textContent:l.reply}):null),
+    el('td',null,l.state==='대기'?btn('취소',()=>{leaves.splice(leaves.indexOf(l),1);render()},'sub'):'-')));
+  return card('🏖 연차 신청',el('div',{className:'box'},p('발생 연차 '+months+'일 · 신청한 연차 '+used+'일 · 남은 연차 '+(months-used)+'일'),p('입사 1년 미만은 1개월 개근 시 1일이 생겨요. (가상 규정)','mut'),
+      months-used<=0?p('남은 연차가 없으면 대표가 확인한 뒤 승인 여부를 정해요.','mut'):null),form,
+    el('h2',{textContent:'내 신청 내역',style:'margin-top:14px'}),
+    rows.length?el('div',{className:'tbw'},el('table',{className:'st'},el('thead',null,el('tr',null,...['종류','날짜','일수','상태',''].map(h=>el('th',{textContent:h})))),el('tbody',null,...rows))):p('아직 신청한 내역이 없어요.','mut'));
+}
+function expenseCard(x){
+  const cat=el('select',null,...['식대','교통비','업무용품','교육·도서','기타'].map(t=>el('option',{textContent:t}))),
+    date=el('input',{type:'date',value:iso(today)}), amount=el('input',{type:'number',min:1,step:1,placeholder:'금액(원)'}),
+    note=el('textarea',{rows:3,placeholder:'사용 목적과 참석자, 전달할 말을 적어 주세요.'}),msg=p('','mut'),files=[];
+  const file=el('input',{type:'file',multiple:true,accept:'.png,.jpg,.jpeg,.gif,.webp,.pdf',onchange:()=>{files.length=0;[...file.files].forEach(f=>files.push({name:f.name,image:/^image\//.test(f.type),url:URL.createObjectURL(f)}));pick.textContent=files.length?'📎 '+files.map(f=>f.name).join(', '):'영수증 사진·PDF 선택'}});
+  const pick=el('label',{className:'up2',textContent:'영수증 사진·PDF 선택'});pick.append(file);
+  [cat,date,amount,note].forEach((n,i)=>n.setAttribute('aria-label',['항목','사용일','금액','코멘트'][i]));
+  const form=el('form',{onsubmit:e=>{e.preventDefault();
+    if(!(+amount.value>0)){msg.textContent='금액을 입력해 주세요.';return}
+    if(!files.length){msg.textContent='영수증을 한 장 이상 올려 주세요.';return}
+    expenses.unshift({id:uid++,who:x,date:date.value,cat:cat.value,amount:+amount.value,note:note.value.trim(),files:[...files],state:'검토 대기',review:''});use(x);render()}},
+    el('div',{className:'row'},el('div',{className:'grow'},fld('사용일',date)),el('div',{className:'grow'},fld('항목',cat)),el('div',{className:'grow'},fld('금액(원)',amount))),
+    fld('코멘트',note),el('div',{className:'row'},pick),msg,el('button',{textContent:'경비 신청하기'}),
+    p('시연용이에요. 실제 카드번호나 개인정보가 보이는 영수증은 올리지 마세요.','mut'));
+  const mine=expenses.filter(e=>e.who===x);
+  const list=mine.map(e=>el('div',{className:'box'},el('div',{className:'row'},el('b',{className:'grow',textContent:e.date+' · '+e.cat+' · '+fmtWon(e.amount)}),stBadge(e.state)),
+    e.note?p('내 코멘트: '+e.note):null,
+    el('div',{className:'files'},...e.files.map(f=>el('div',{className:'file'},f.image?el('img',{src:f.url,alt:''}):el('span',{textContent:'🧾'}),el('a',{href:f.url,download:f.name,textContent:f.name})))),
+    e.review?p('💬 검토 의견: '+e.review,'mut'):null,
+    e.state==='검토 대기'?btn('신청 취소',()=>{expenses.splice(expenses.indexOf(e),1);render()},'sub'):null));
+  return card('🧾 경비 영수증 올리기',form,el('h2',{textContent:'내 경비 내역',style:'margin-top:14px'}),...(list.length?list:[p('아직 신청한 경비가 없어요.','mut')]));
+}
+function leaveReview(){
+  const rows=leaves.map(l=>el('tr',null,el('td',null,el('b',{textContent:l.who.name}),el('div',{className:'mut',textContent:l.who.job})),el('td',{textContent:l.type}),
+    el('td',{textContent:l.from===l.to?l.from:l.from+' ~ '+l.to}),el('td',{textContent:l.days+'일'}),el('td',{textContent:l.reason||'-'}),
+    el('td',null,stBadge(l.state)),
+    el('td',null,l.state==='대기'?el('div',{className:'chips'},btn('승인',()=>{l.state='승인';l.reply='승인되었어요.';render()},'sub'),btn('반려',()=>{l.state='반려';l.reply='일정 조정이 필요해요. 관리자와 상의해 주세요.';render()},'sub')):'-')));
+  return card('🏖 연차 신청 승인',rows.length?el('div',{className:'tbw'},el('table',{className:'st'},el('thead',null,el('tr',null,...['신입','종류','날짜','일수','사유','상태','처리'].map(h=>el('th',{textContent:h})))),el('tbody',null,...rows))):p('신청이 없어요.','mut'));
+}
+function expenseReview(){
+  const items=expenses.map(e=>{
+    const rv=el('textarea',{rows:2,placeholder:'검토 의견 (보완 요청 시 이유를 적어 주세요)',value:e.review||''});rv.setAttribute('aria-label','검토 의견');
+    return el('div',{className:'box'},el('div',{className:'row'},el('b',{className:'grow',textContent:e.who.name+' · '+e.date+' · '+e.cat+' · '+fmtWon(e.amount)}),stBadge(e.state)),
+      p('신입 코멘트: '+(e.note||'없음')),
+      el('div',{className:'files'},...e.files.map(f=>el('div',{className:'file'},f.image?el('img',{src:f.url,alt:''}):el('span',{textContent:'🧾'}),el('a',{href:f.url,download:f.name,textContent:f.name})))),
+      rv,el('div',{className:'chips'},btn('승인',()=>{e.review=rv.value.trim()||'확인했어요.';e.state='승인';render()},'sub'),btn('보완 요청',()=>{if(!rv.value.trim()){rv.focus();rv.placeholder='보완 요청 이유를 적어 주세요.';return}e.review=rv.value.trim();e.state='보완 요청';render()},'sub')));});
+  return card('🧾 경비·영수증 검토',...(items.length?items:[p('올라온 경비가 없어요.','mut')]));
+}
+let subSel=0;
+function submissionsCard(){
+  if(subSel>=people.length)subSel=0;
+  const list=el('div',{className:'sublist'},...people.map((q,idx)=>{
+    const n=q.tasks.reduce((a,t)=>a+t.files.length,0), dn=q.tasks.filter(t=>t.done).length, color=colorOf(q);
+    const b=btn('',()=>{subSel=idx;render()},'person'+(idx===subSel?' on':''));
+    const dot=el('span',{className:'dot'});dot.style.background=color;
+    b.append(el('div',null,dot,el('b',{textContent:q.name}),' · '+q.job+' · '+weekLabel(q)),el('div',{className:'mut',textContent:'과제 '+dn+'/'+q.tasks.length+' 완료 · 제출 파일 '+n+'개'}));
+    b.style.borderLeftColor=color;return b;
+  }));
+  const q=people[subSel];
+  const weeks=WEEK.map((w,i)=>{
+    const ts=q.tasks.filter(t=>t.week===i), done=ts.filter(t=>t.done).length, files=ts.reduce((a,t)=>a+t.files.length,0);
+    const st=weekOf(q)<i+1?'예정':ts.length&&done===ts.length?'완료':'진행 중';
+    const fill=el('div');fill.style.width=(ts.length?done/ts.length*100:0)+'%';
+    return el('div',{className:'wk4 open'},
+      el('div',{className:'wkh on'},el('span',{className:'wkn',textContent:(i+1)+'주차'}),el('span',{className:'wkt',textContent:w.name}),el('span',{className:'bdg '+(st==='완료'?'g':st==='예정'?'m':'o'),textContent:st}),
+        el('span',{className:'wkc',textContent:'과제 '+done+'/'+ts.length+' 완료 · 제출 파일 '+files+'개'})),
+      ...ts.map(t=>el('div',{className:'tk'},el('div',{className:'row'},el('b',{className:'grow',textContent:t.t}),t.done?stBadge('완료'):el('span',{className:'bdg m',textContent:'진행 전'})),
+        t.cond?p('완료 조건: '+t.cond,'mut'):null,
+        t.files.length?el('div',{className:'files'},...t.files.map(f=>el('div',{className:'file'},f.image?el('img',{src:f.url,alt:''}):el('span',{textContent:'📄'}),el('a',{href:f.url,download:f.name,textContent:f.name})))):p('제출한 자료 없음','mut'))));
+  });
+  return el('div',{className:'stack'},card('📂 근로자 선택',p('보고 싶은 근로자를 누르세요.','mut'),list),
+    card('📂 '+q.name+' · 주차별 과제 제출 현황',...weeks));
+}
+function hireCard(){
+  const rows=hires.map(h=>{
+    const sel2=el('select',{onchange:()=>{h.status=sel2.value;render()}},...HIRE_STATUS.map(t=>el('option',{textContent:t,selected:t===h.status})));sel2.setAttribute('aria-label',h.name+' 상태');
+    const done=Object.values(h.checks).filter(Boolean).length,total=Object.keys(h.checks).length;
+    const checks=el('div',{className:'who'},...Object.keys(h.checks).map(k=>{const c=el('input',{type:'checkbox',checked:h.checks[k],onchange:()=>{h.checks[k]=c.checked;render()}});return el('label',{className:'t'},c,k)}));
+    const fill=el('div');fill.style.width=done/total*100+'%';
+    const dday=Math.ceil((new Date(h.start)-today)/DAY);
+    return el('div',{className:'box'},el('div',{className:'row'},el('b',{className:'grow',textContent:h.name+' · '+h.job+' · '+h.dept}),stBadge(h.registered?'완료':h.status)),
+      p('입사일 '+h.start+(dday>0?' (D-'+dday+')':dday===0?' (오늘)':'')+' · 담당 사수 '+(h.mentor||'미정')),
+      h.registered?p('✅ 신입으로 등록됐어요. 신입 교육 현황에서 확인하세요.','mut'):el('div',null,
+        el('div',{className:'row'},el('span',{className:'mut',textContent:'진행 상태'}),sel2),
+        p('입사 준비 '+done+'/'+total,'mut'),el('div',{className:'bar'},fill),checks,
+        h.status==='입사 확정'?btn('신입으로 등록하고 교육 시작',()=>{
+          const q=person(h.name,h.job,h.start,'기본 역량');Object.assign(q,{dept:h.dept,mentor:h.mentor,type:'정규직'});people.push(q);h.registered=true;render()},''):p('입사 확정으로 바꾸면 신입 등록 버튼이 나와요.','mut')));
+  });
+  const name=el('input',{required:true,placeholder:'이름'}),job=el('select',null,...Object.keys(JOBS).map(j=>el('option',{textContent:j}))),
+    start=el('input',{type:'date',required:true,value:iso(new Date(+today+21*DAY))}),dept=el('select',null,...DEPTS.map(d=>el('option',{textContent:d})));
+  const add=el('form',{className:'box',onsubmit:e=>{e.preventDefault();if(!name.value.trim())return;hires.push({id:uid++,name:name.value.trim(),job:job.value,dept:dept.value,start:start.value,mentor:'',status:'면접 진행',checks:{'근로계약서':false,'장비 준비':false,'계정 생성':false,'사수 지정':false},registered:false});render()}},
+    el('b',{textContent:'➕ 채용 예정자 추가'}),el('div',{className:'row'},el('div',{className:'grow'},fld('이름',name)),el('div',{className:'grow'},fld('직무',job)),el('div',{className:'grow'},fld('부서',dept)),el('div',{className:'grow'},fld('입사일',start))),
+    el('button',{textContent:'추가'}),p('시연용 가상 이름만 입력하세요.','mut'));
+  return card('👤 채용 확정·입사 예정 관리',p('채용이 확정됐거나 입사를 앞둔 분의 준비 상황을 챙겨요.','mut'),...rows,add);
+}
+let calMonth='2027-01', calSel=null;
+function eventBox(ev){
+  const roster=ROSTER();
+  const edit=el('details',null,el('summary',{textContent:'참석 대상자 편집'}),
+    el('div',{className:'who'},...roster.map(n=>{const c=el('input',{type:'checkbox',checked:ev.attendees.includes(n),onchange:()=>{ev.attendees=c.checked?[...ev.attendees,n]:ev.attendees.filter(a=>a!==n);render()}});return el('label',{className:'t'},c,n)})));
+  if(ev.open)edit.open=true;edit.ontoggle=()=>{ev.open=edit.open};
+  const dd=Math.ceil((new Date(ev.date)-today)/DAY);
+  return el('div',{className:'box'+(calSel===ev.id?' focusq':'')},el('div',{className:'row'},el('b',{className:'grow',textContent:'📅 '+ev.title}),el('span',{className:'bdg '+(dd<0?'m':'o'),textContent:dd<0?'지난 행사':dd===0?'오늘':'D-'+dd})),
+    p(ev.date+' · '+ev.time+' · '+ev.place),p('대상: '+ev.target+(ev.note?' · '+ev.note:''),'mut'),
+    el('b',{textContent:'참석 대상자 '+ev.attendees.length+'명',style:'font-size:13px'}),
+    el('div',{className:'who'},...(ev.attendees.length?ev.attendees.map(n=>el('span',{textContent:n})):[el('span',{className:'mut',textContent:'대상자가 없어요'})])),
+    edit,btn('행사 삭제',()=>{events.splice(events.indexOf(ev),1);if(calSel===ev.id)calSel=null;render()},'sub'));
+}
+function calendarGrid(){
+  const [Y,M]=calMonth.split('-').map(Number);
+  const first=new Date(Date.UTC(Y,M-1,1)), days=new Date(Date.UTC(Y,M,0)).getUTCDate(), lead=first.getUTCDay();
+  const shift=n=>{const d=new Date(Date.UTC(Y,M-1+n,1));calMonth=d.toISOString().slice(0,7);calSel=null;render()};
+  const head=el('div',{className:'calhead'},btn('◀',()=>shift(-1),'sub'),el('b',{textContent:Y+'년 '+M+'월'}),btn('▶',()=>shift(1),'sub'),btn('오늘',()=>{calMonth=iso(today).slice(0,7);calSel=null;render()},'sub'));
+  const cells=[...['일','월','화','수','목','금','토'].map((d,k)=>el('div',{className:'dow'+(k===0?' sun':''),textContent:d}))];
+  for(let k=0;k<lead;k++)cells.push(el('div',{className:'day empty'}));
+  for(let d=1;d<=days;d++){
+    const key=calMonth+'-'+String(d).padStart(2,'0');
+    const list=events.filter(e=>e.date===key);
+    const c=el('div',{className:'day'+(key===iso(today)?' today':'')},el('span',{className:'dn',textContent:d}),
+      ...list.map(e=>{const b=el('button',{type:'button',className:'evt'+(calSel===e.id?' on':''),title:e.title,onclick:()=>{calSel=e.id;render()}},e.title);return b}));
+    cells.push(c);
+  }
+  return el('div',null,head,el('div',{className:'calgrid'},...cells));
+}
+function eventCard(){
+  const inMonth=events.filter(e=>e.date.slice(0,7)===calMonth).sort((a,b)=>a.date.localeCompare(b.date));
+  const shown=calSel?inMonth.filter(e=>e.id===calSel):inMonth;
+  const cal=card('📅 사내 행사·교육 캘린더',calendarGrid(),p('일정을 누르면 아래에 상세와 참석 대상자가 보여요. 빨간 테두리 날짜는 오늘이에요.','mut'),
+    el('div',{className:'row'},el('b',{className:'grow',textContent:calSel?'선택한 일정':'이 달의 일정 '+inMonth.length+'건'}),calSel?btn('이 달 전체 보기',()=>{calSel=null;render()},'sub'):null),
+    ...(shown.length?shown.map(eventBox):[p('이 달에는 등록된 일정이 없어요.','mut')]));
+  const title=el('input',{required:true,placeholder:'예: 영업 교육'}),date=el('input',{type:'date',required:true,value:iso(new Date(+today+7*DAY))}),time=el('input',{value:'15:00~17:00'}),place=el('input',{value:'본사 세미나실'}),
+    target=el('select',null,...['전체','영업','마케팅','개발'].map(t=>el('option',{textContent:t})));
+  const add=el('form',{className:'box',onsubmit:e=>{e.preventDefault();if(!title.value.trim())return;
+    const t=target.value, jobKey={영업:'영업',마케팅:'마케터',개발:'개발자'}[t], dp={영업:'영업팀',마케팅:'마케팅팀',개발:'개발팀'}[t];
+    const at=t==='전체'?ROSTER():[...new Set([...STAFF.filter(m=>m.dept===dp).map(m=>m.name),...people.filter(q=>q.job===jobKey).map(q=>q.name),...hires.filter(h=>h.job===jobKey).map(h=>h.name)])];
+    const ev={id:uid++,title:title.value.trim(),date:date.value,time:time.value,place:place.value,target:t,attendees:at,note:''};events.push(ev);calMonth=ev.date.slice(0,7);calSel=ev.id;render()}},
+    el('b',{textContent:'➕ 행사·교육 등록'}),el('div',{className:'row'},el('div',{className:'grow'},fld('제목',title)),el('div',{className:'grow'},fld('날짜',date))),
+    el('div',{className:'row'},el('div',{className:'grow'},fld('시간',time)),el('div',{className:'grow'},fld('장소',place)),el('div',{className:'grow'},fld('대상',target))),
+    el('button',{textContent:'등록'}),p('대상을 고르면 해당 팀·직무 인원이 대상자로 자동 채워져요. 등록 뒤 편집할 수 있어요.','mut'));
+  return el('div',{className:'stack'},cal,card('➕ 새 일정 등록',add));
+}
+
+const CARS=['차량 A (승용차)','차량 B (SUV)','차량 C (승합차)'];
+const vehicles=[{id:900,who:people[2],date:'2027-01-13',from:'10:00',to:'13:00',car:CARS[0],dest:'고객사 방문 (가상)',purpose:'고객 미팅 동행',pax:2,state:'대기',reply:''}];
+const overlap=(a,b)=>a.date===b.date&&a.car===b.car&&a.from<b.to&&b.from<a.to;
+function vehicleCard(x){
+  const date=el('input',{type:'date',value:iso(today)}),from=el('input',{type:'time',value:'09:00'}),to=el('input',{type:'time',value:'12:00'}),
+    car=el('select',null,...CARS.map(c=>el('option',{textContent:c}))),dest=el('input',{placeholder:'예: 고객사, 행사장'}),
+    purpose=el('textarea',{rows:2,placeholder:'사용 목적을 적어 주세요.'}),pax=el('input',{type:'number',min:1,max:7,step:1,value:1}),
+    lic=el('input',{type:'checkbox'}),msg=p('','mut');
+  [date,from,to,car,dest,purpose,pax].forEach((n,i)=>n.setAttribute('aria-label',['이용일','출발 시간','반납 시간','차량','목적지','사용 목적','탑승 인원'][i]));
+  const form=el('form',{onsubmit:e=>{e.preventDefault();
+    if(to.value<=from.value){msg.textContent='반납 시간이 출발 시간보다 늦어야 해요.';return}
+    if(!dest.value.trim()||!purpose.value.trim()){msg.textContent='목적지와 사용 목적을 적어 주세요.';return}
+    if(!lic.checked){msg.textContent='운전면허 보유 확인에 체크해 주세요.';return}
+    const nv={id:uid++,who:x,date:date.value,from:from.value,to:to.value,car:car.value,dest:dest.value.trim(),purpose:purpose.value.trim(),pax:+pax.value,state:'대기',reply:''};
+    const clash=vehicles.find(v=>v.state!=='반려'&&overlap(v,nv));
+    if(clash){msg.textContent='그 시간에 '+clash.car+'가 이미 예약돼 있어요 ('+clash.from+'~'+clash.to+'). 다른 시간이나 차량을 골라 주세요.';return}
+    vehicles.unshift(nv);use(x);render()}},
+    el('div',{className:'row'},el('div',{className:'grow'},fld('이용일',date)),el('div',{className:'grow'},fld('차량',car))),
+    el('div',{className:'row'},el('div',{className:'grow'},fld('출발 시간',from)),el('div',{className:'grow'},fld('반납 시간',to)),el('div',{className:'grow'},fld('탑승 인원',pax))),
+    fld('목적지',dest),fld('사용 목적',purpose),
+    el('label',{className:'t'},lic,'운전면허를 보유하고 있고, 운행 수칙을 확인했어요.'),msg,el('button',{textContent:'차량 사용 신청하기'}));
+  const mine=vehicles.filter(v=>v.who===x);
+  const rows=mine.map(v=>el('div',{className:'box'},el('div',{className:'row'},el('b',{className:'grow',textContent:v.date+' '+v.from+'~'+v.to+' · '+v.car}),stBadge(v.state)),
+    p('목적지 '+v.dest+' · 탑승 '+v.pax+'명'),p('목적: '+v.purpose,'mut'),v.reply?p('💬 '+v.reply,'mut'):null,
+    v.state==='대기'?btn('신청 취소',()=>{vehicles.splice(vehicles.indexOf(v),1);render()},'sub'):null));
+  return card('🚗 법인차량 사용 신청',el('div',{className:'box'},p('📌 운행 수칙 (가상 예시)'),p('· 업무 목적으로만 사용해요. 개인 용무와 음주 운전은 안 돼요.\n· 반납 시 연료를 절반 이상 채우고 운행일지를 써요.\n· 사고나 고장이 나면 바로 경영지원팀에 알려요.\n· 주차 위반·통행료는 사용자가 확인해요.','mut')),form,
+    el('h2',{textContent:'내 차량 신청 내역',style:'margin-top:14px'}),...(rows.length?rows:[p('아직 신청한 내역이 없어요.','mut')]));
+}
+function vehicleReview(){
+  const items=vehicles.slice().sort((a,b)=>(a.date+a.from).localeCompare(b.date+b.from)).map(v=>el('div',{className:'box'},
+    el('div',{className:'row'},el('b',{className:'grow',textContent:v.who.name+' · '+v.date+' '+v.from+'~'+v.to}),stBadge(v.state)),
+    p(v.car+' · 목적지 '+v.dest+' · 탑승 '+v.pax+'명'),p('목적: '+v.purpose,'mut'),v.reply?p('💬 '+v.reply,'mut'):null,
+    v.state==='대기'?el('div',{className:'chips'},btn('승인',()=>{v.state='승인';v.reply='승인되었어요. 반납 시 운행일지를 작성해 주세요.';render()},'sub'),btn('반려',()=>{v.state='반려';v.reply='해당 시간에는 사용이 어려워요. 다른 일정으로 다시 신청해 주세요.';render()},'sub')):null));
+  return card('🚗 법인차량 신청 승인',...(items.length?items:[p('신청이 없어요.','mut')]));
+}
+const navSel={};
+function shell(key,top,groups){
+  const all=groups.flatMap(g=>g[1]);
+  if(!all.some(i=>i[0]===navSel[key]))navSel[key]=all[0][0];
+  const cur=all.find(i=>i[0]===navSel[key]);
+  const side=el('nav',{className:'side'});side.setAttribute('aria-label','기능 분류');
+  groups.forEach(([gt,items])=>{side.append(el('h3',{textContent:gt}));
+    items.forEach(([id,label,,badge])=>side.append(el('button',{className:id===navSel[key]?'on':'',onclick:()=>{navSel[key]=id;render()}},el('span',{textContent:label}),badge?el('b',{textContent:badge}):null)))});
+  const nodes=cur[2].filter(Boolean);nodes.forEach(n=>n.classList&&n.classList.remove('wide'));
+  return el('div',{className:'stack'},...top.filter(Boolean),el('div',{className:'shell'},side,el('div',{className:'pane'},el('div',{className:'cols'},...nodes))));
+}
+let manualJob=null;
+function manualView(){
+  if(role==='신입')manualJob=people[sel].job;
+  const job=manualJob||people[sel].job;
+  const head=card('📘 직무별 교육 기준',role==='신입'?p('내 직무: '+job):el('div',{className:'chips'},...Object.keys(JOBS).map(j=>btn(j,()=>{manualJob=j;render()},'sub'+(j===job?' on':'')))),
+    p('교육마다 완료 조건을 확인한 뒤 과제를 체크해요. 3주차에는 신입별 요구 역량 연습이 추가돼요.','mut'));
+  head.classList.add('wide');
+  const done=card('🏁 온보딩 1회 완료 기준',...['4주차 이후','과제 80% 이상','주간 설문 3회 이상','미조치 알림 0건','대표 또는 관리자의 완료 확인'].map(t=>p('· '+t)));
+  done.classList.add('wide');
+  return el('div',{className:'cols'},head,...JOBS[job].map(([skill,...items],i)=>card((i+1)+'주차 · '+WEEK[i].name,
+    p('요구 역량: '+skill),...items.map(([t,c])=>el('div',{className:'box'},p(t),p('완료 조건: '+c,'mut'))),p('관리 포인트: '+WEEK[i].boss,'mut'))),done);
+}
+
+function render(){
+  if(!VIEWS[role].includes(view))view=VIEWS[role][0];
+  $('#tabs').replaceChildren(...VIEWS[role].map(v=>btn(NAMES[v]+(v==='boss'&&can('answer')&&inbox.length?' 📩'+inbox.length:''),()=>{view=v;notice='';editing=null;render()},view===v?'on':'')));
+  const clock=el('section',{className:'card row'},el('span',{className:'grow',textContent:'시연 날짜: '+iso(today)}),
+    btn('1주 뒤로 이동 ▶',()=>{today=new Date(+today+7*DAY);select(sel);render()},'sub'));
+  const body={admin:adminView,boss:bossView,new:newView,manual:manualView}[view]();
+  $('#app').replaceChildren(...(view==='boss'||view==='new'?[clock,body]:[body]));
+  noticePopup();
+  
+}
+$('#role').onchange=e=>{role=e.target.value;view=VIEWS[role][0];notice='';editing=null;render()};
+inbox.push({text:'재택근무가 가능한가요?',from:[people[1]]});
+people[1].log.push(['재택근무가 가능한가요?',true],['등록된 안내에 없는 질문이에요.',false,'재택근무가 가능한가요?']);
+select(0);render();
+</script>
+</body>
+</html>
